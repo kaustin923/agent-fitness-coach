@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent-fitness-coach/templates/plan.schema.json",
+  "title": "Training plan (athlete/plan.json)",
+  "description": "Canonical machine-readable training plan. plan.json is the single source of truth: athlete/PLAN.md and athlete/dashboard.html are projections rendered from it and are never hand-edited. Written by the plan-builder and plan-adjust skills; actuals filled in by strava-sync, healthkit-import, and daily-checkin. Invariants that JSON Schema cannot express live in reference/training-rules.md ('The whole-mile rule and other invariants') and MUST be verified programmatically before a plan is presented: every run day's total_miles is a whole number (race day is the sole exception); warmup + workout + cooldown miles sum to total_miles on structured days; each week's weekly_miles equals the sum of its days' total_miles excluding Cross-Train and Rest; weekly growth and long-run jumps stay inside the progression guardrails; and the final week's Race day falls exactly on meta.race_date.",
+  "type": "object",
+  "required": ["meta", "paces", "weeks"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "description": "Plan-level facts and decisions. Free-text fields exist so a future session can reconstruct WHY the plan looks the way it does without re-interviewing the athlete.",
+      "required": [
+        "athlete",
+        "goal",
+        "goal_type",
+        "start_date",
+        "end_date",
+        "weeks",
+        "days_per_week",
+        "includes_running",
+        "includes_lifting",
+        "status",
+        "generated"
+      ],
+      "properties": {
+        "athlete": {
+          "type": "string",
+          "description": "Athlete's first name, matching athlete/profile.md."
+        },
+        "goal": {
+          "type": "string",
+          "description": "Friendly goal label, e.g. \"Chicago Marathon\" or \"12-week strength block\"."
+        },
+        "goal_type": {
+          "type": "string",
+          "enum": ["race", "general_fitness", "build_strength", "build_endurance", "lose_weight"],
+          "description": "Canonical goal category. \"race\" requires race_date and usually target."
+        },
+        "race_date": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Race day (YYYY-MM-DD). Required when goal_type is \"race\"; null otherwise. The final week's Race day must land on this date."
+        },
+        "target": {
+          "type": ["string", "null"],
+          "description": "Goal finish time, e.g. \"3:45:00\". Null for non-race plans."
+        },
+        "start_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "First day of week 1 — always a Monday."
+        },
+        "end_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Last day of the final week — for race plans, the race Sunday."
+        },
+        "weeks": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of weeks. Must equal the length of the top-level weeks array."
+        },
+        "days_per_week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7,
+          "description": "Planned training days per week (runs + lifts), not counting rest days."
+        },
+        "includes_running": {
+          "type": "boolean",
+          "description": "True when the plan schedules runs. Gates pace-zone derivation and run grading."
+        },
+        "includes_lifting": {
+          "type": "boolean",
+          "description": "True when the plan schedules strength work (sidecar or Lift days)."
+        },
+        "methodology": {
+          "type": "string",
+          "description": "Free text: the anchors and key decisions behind the plan — periodization shape, cutback cadence, long-run construction, goal-validation verdict, mid-plan decision points."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending", "completed", "archived"],
+          "description": "Lifecycle. Exactly one plan should be active at a time; archiving is destructive-adjacent, so confirm first (reference/safety.md)."
+        },
+        "generated": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date this plan was generated or last structurally regenerated."
+        },
+        "user_preferences": {
+          "type": "string",
+          "description": "Free text: the athlete's firm constraints, verbatim (e.g. \"whole-mile totals; Wednesday always off; long run Saturday\"). Plan-adjust must re-honor these on every edit."
+        }
+      }
+    },
+    "paces": {
+      "type": "object",
+      "description": "Zone name to pace-range strings in the athlete's declared units (the marathon methodology uses min/mi, e.g. \"9:15-9:45\"). Canonical keys: recovery, easy, marathon, tempo, interval, strides. Non-marathon plans may add or substitute goal-specific keys (e.g. \"race\" for half-marathon pace). Workout prescription text embeds these same ranges — regenerate the text whenever a zone changes, and note that peak-phase prescriptions may intentionally run a few seconds sharper than the table (reference/pace-zones.md).",
+      "properties": {
+        "recovery": { "type": "string", "description": "Recovery pace range, e.g. \"9:45-10:15\"." },
+        "easy": { "type": "string", "description": "Easy/long-run pace range, e.g. \"9:15-9:45\"." },
+        "marathon": { "type": "string", "description": "Marathon (goal) pace range, e.g. \"8:30-8:40\"." },
+        "tempo": { "type": "string", "description": "Threshold pace range, e.g. \"7:55-8:10\"." },
+        "interval": { "type": "string", "description": "VO2/5K rep pace range, e.g. \"7:10-7:25\"." },
+        "strides": { "type": "string", "description": "Strides cue, e.g. \"~6:30\" — short bursts, not a sustained pace." }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "weeks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per plan week, in order, Monday-first.",
+      "items": { "$ref": "#/definitions/week" }
+    }
+  },
+  "definitions": {
+    "week": {
+      "type": "object",
+      "required": ["index", "phase", "weekly_miles", "cutback", "focus", "days"],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based week number."
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["Base", "Build", "Peak", "Taper", "Race"],
+          "description": "Periodization phase (splits per reference/training-rules.md)."
+        },
+        "weekly_miles": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Run miles for the week: sum of days' total_miles excluding Cross-Train and Rest. Includes the race itself, so race week may be fractional (e.g. 40.2)."
+        },
+        "cutback": {
+          "type": "boolean",
+          "description": "True for recovery weeks (roughly every 3rd–4th week; volume cut ~20-25%)."
+        },
+        "focus": {
+          "type": "string",
+          "description": "One-line focus, e.g. \"Re-establish structure\" or \"Cutback / absorb\"."
+        },
+        "days": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "description": "Exactly 7 entries, Monday through Sunday. Rest days get an entry too — the week is always 7 rows.",
+          "items": { "$ref": "#/definitions/day" }
+        }
+      }
+    },
+    "day": {
+      "type": "object",
+      "required": ["date", "weekday", "type", "title", "status"],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar date (YYYY-MM-DD)."
+        },
+        "weekday": {
+          "type": "string",
+          "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          "description": "Must match date. Compute with `date`/python — weekdays are never derived from memory."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Easy", "Recovery", "Tempo", "Interval", "Long", "Marathon-Pace", "Cross-Train", "Rest", "Race", "Lift", "Shakeout"],
+          "description": "Session type. Drives colors/icons in projections and zone selection in grading. A taper-week race-rhythm session is Marathon-Pace, not Tempo."
+        },
+        "title": {
+          "type": "string",
+          "description": "Headline in today-card convention, e.g. \"Tempo · 5 mi @ threshold\", \"Long · 11 mi, last 2 @ HMP\", \"Rest day\"."
+        },
+        "total_miles": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Whole session distance: warmup + workout + cooldown. A whole number for every run day (the race's 26.2/13.1 is the sole exception); 0 for Rest, Cross-Train, and Lift days."
+        },
+        "warmup": {
+          "type": ["string", "null"],
+          "description": "Warm-up prescription, e.g. \"1 mi @ Easy\" or \"1.5 mi @ 9:50-10:20\". Null for continuous runs and non-run days."
+        },
+        "workout": {
+          "type": ["string", "null"],
+          "description": "Main prescription text. Keep it machine-parseable using the templates in reference/training-rules.md — intervals as \"R x D mi @ {range} w/ J mi jog (W mi)\" — because grading parses this text."
+        },
+        "wo_miles": {
+          "type": ["number", "null"],
+          "description": "Work-block miles. For intervals this includes recovery jogs: reps × rep_distance + (reps − 1) × jog. For continuous runs (warmup and cooldown null) it equals total_miles. Not \"quality miles\" — do not treat it as intensity volume."
+        },
+        "cooldown": {
+          "type": ["string", "null"],
+          "description": "Cool-down prescription, e.g. \"1 mi @ Easy\". Null for continuous runs and non-run days."
+        },
+        "pace_zone": {
+          "type": ["string", "null"],
+          "description": "Key into the top-level paces object (e.g. \"tempo\"). For long runs use \"easy\" — the MP/HMP finish lives in the workout text. Null for non-run days."
+        },
+        "duration_min": {
+          "type": ["number", "null"],
+          "description": "Planned duration in minutes for time-based sessions (Lift, Cross-Train). Null for distance-based runs."
+        },
+        "strength": {
+          "type": ["string", "null"],
+          "description": "Sidecar strength cue on a run day, e.g. \"Lower body (light, 2 RIR)\" or a full exercise list. Null when no strength work. Standalone lifts use type \"Lift\" instead."
+        },
+        "lift_details": {
+          "anyOf": [
+            { "$ref": "#/definitions/liftDetails" },
+            { "type": "null" }
+          ],
+          "description": "Structured exercise list for Lift days. Null for runs and for sidecar-only strength."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "completed", "skipped"],
+          "description": "Completion state. Set to completed by sync evidence or an explicit athlete report — never claim completion without a file write this turn."
+        },
+        "actual": {
+          "anyOf": [
+            { "$ref": "#/definitions/actual" },
+            { "type": "null" }
+          ],
+          "description": "What actually happened, filled by strava-sync/healthkit-import. Null until evidence exists; a manual \"done\" keeps actual null and credits planned distance (reference/tracking.md)."
+        }
+      }
+    },
+    "actual": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "distance_mi": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Recorded distance in miles (1609.34 m per mile). Present for runs; time-based sessions (Lift, Cross-Train) may omit it and carry duration_min instead."
+        },
+        "duration_min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Recorded duration in minutes — the primary actual for time-based sessions (Lift, Cross-Train)."
+        },
+        "pace": {
+          "type": "string",
+          "pattern": "^\\d{1,2}:[0-5]\\d$",
+          "description": "Average pace per mile, mm:ss. Round total seconds first so \":60\" can never appear (reference/tracking.md)."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["strava", "healthkit", "manual"],
+          "description": "Where the evidence came from."
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["on", "faster", "slower"],
+          "description": "Whole-session grade against the blended expected pace per reference/tracking.md. Three values only — no failure grades."
+        },
+        "activity_id": {
+          "type": ["integer", "string", "null"],
+          "description": "Upstream activity id (Strava activity id or HealthKit workout UUID)."
+        }
+      }
+    },
+    "liftDetails": {
+      "type": "object",
+      "required": ["exercises"],
+      "properties": {
+        "exercises": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "description": "Exercise name, e.g. \"Trap-bar deadlift\"." },
+              "sets": { "type": "integer", "minimum": 1, "description": "Working sets." },
+              "reps": {
+                "type": ["integer", "string"],
+                "description": "Reps per set — an integer or a range string like \"8-10\"."
+              },
+              "rest_s": { "type": "integer", "minimum": 0, "description": "Rest between sets, seconds." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

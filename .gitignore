@@ -1,0 +1,20 @@
+# Your training data stays local by default — delete these lines in a
+# private fork to version your data.
+athlete/**
+!athlete/README.md
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor junk
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Claude Code local state
+.claude/settings.local.json
+
+# Environment / secrets (used by the optional deploy-webapp path)
+.env*
