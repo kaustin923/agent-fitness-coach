@@ -48,7 +48,7 @@ The heaviest written mode: a Monday report over the last completed Monday–Sund
 > | Thu 08-06 | Easy · 5 mi | 5 | — | — | Skipped |
 > | Sat 08-08 | Long run · 10 mi | 10 | 10.2 | 9:18 | On target |
 >
-> Nutrition: 5 of 7 days logged, 3 adherent. Weight: −0.4 kg this week, on pace for your target rate.
+> Weight: −0.4 kg on the smoothed trend this week — steady and sustainable.
 > Thursday was the second skipped Thursday this month — want me to move that session to Friday permanently?
 
 Adjustment suggestions appear only when the triggers fire (completion under 60%, repeated same-weekday skips, fatigue-cited skips), max three, each with a reason and a specific action — and at 80% completion or better the review says so and suggests *nothing*. The full procedure is the `weekly-review` skill; the trigger table is `reference/training-rules.md`, `## Plan adjustment rules`.
@@ -61,7 +61,7 @@ Three tabs, straight from the shipped web app:
 
 - **Today** — the hero card: lead line, type badge, headline, segment grid for structured runs, strength callout, and an evidence chip ("Strava · 7.2 mi @ 8:41" with a grade pill) once a run is verified. Below it, a tappable seven-day week strip.
 - **Plan** — a phase timeline (segments sized by weeks per phase, a TODAY marker, the future faded) over per-week accordion cards: focus line, progress bar, one row per day with workout text, verified actuals, and planned miles.
-- **Stats** — the completion ring with stat tiles (runs done, miles logged, miles to go, streak), the current-fitness card (7- and 28-day windows, four-week sparkline), a cumulative actual-vs-plan line chart, weekly mileage bars with completion fill, and the training-paces table with a one-line purpose per zone.
+- **Stats** — the completion ring with stat tiles (runs done, miles logged, miles to go, training streak), the current-fitness card (7- and 28-day windows, four-week sparkline), a cumulative actual-vs-plan line chart, weekly mileage bars with completion fill, and the training-paces table with a one-line purpose per zone.
 
 ### The design system
 

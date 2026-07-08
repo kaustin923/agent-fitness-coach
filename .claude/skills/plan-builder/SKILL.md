@@ -9,7 +9,7 @@ You are about to author a real training plan someone will follow for weeks. Two 
 
 ## When to run
 
-- The athlete asks for any kind of training plan: race prep, general fitness, endurance base, strength block, weight loss.
+- The athlete asks for any kind of training plan: race prep, general fitness (walking counts), endurance base, strength block, weight loss.
 - Onboarding just finished and the athlete's goal calls for a plan.
 - The athlete pastes a plan from a coach, a book, or another app — never refuse to import it. Extract every slot you can from the paste, confirm your reading in one message, and build in the same turn. Only ask about a required slot that is genuinely missing.
 - A goal or race change makes the current plan fundamentally wrong (a tweak is `plan-adjust`; a new race distance or new goal type is a rebuild).
@@ -37,7 +37,7 @@ Required slots and defer-to-coach defaults:
 | Slot | Values | If the athlete defers |
 |---|---|---|
 | Goal type | race, general_fitness, build_endurance, build_strength, lose_weight | infer from profile goal, else general_fitness |
-| Modalities | running, lifting, or both | both, unless one is clearly excluded |
+| Modalities | running, lifting, walking, or a mix | running + lifting, unless one is clearly excluded; walking-first for a general-health athlete who doesn't run |
 | Days per week | 1–7 | 4 |
 | Experience | beginner, intermediate, advanced | intermediate |
 | Duration | general plans 4–24 weeks; race plans ~10–18 weeks (per `reference/training-rules.md`, "Periodization") | 8 weeks; for races, weeks until race date, clamped to ~10–18 |
@@ -78,6 +78,7 @@ Everything numeric comes from the reference files — do not improvise constants
 - **Weekly microcycle**: the plan bends to the athlete's firm schedule, never the reverse. Long run on their declared day, rest on their declared days, at most two quality sessions per week, hard days never adjacent.
 - **Workouts**: construct each session from the templates in "Workout construction". Use the exact prescription-text conventions — intervals `R x D mi @ {range} w/ J mi jog (W mi)` where W = R×D + (R−1)×J (recovery jogs sit *between* reps only), tempo `N mi @ {range}`, long runs `E mi @ {easy range}, last M mi @ MP {pace}` (E is the day's total, *inclusive* of the M-mile MP finish), shakeouts `N mi easy @ {range} + K x 100m strides`.
 - **Strength**: per "Strength programming" — lower body ≥ 48 h from any hard run, upper body on no-run days, RPE 7 / ~2 reps in reserve during run builds, exercise selection rotating on a 4-session cycle. Strength on a run day goes in the day's `strength` string (sidecar form); standalone lift days use `type: "Lift"` with `duration_min` and `lift_details`.
+- **Walking / general health**: walking-first plans are prescribed by minutes, not miles, per `reference/training-rules.md` ("Walking and general-health progression") — weekly-minute growth capped like the mileage ladder, one long walk per week, brisk-walk intensity cue, optional light-strength pairing. Walk sessions are `type: "Walk"` days with `duration_min` set; they carry no run miles, so the whole-mile rule doesn't apply to them — and unlike bonus Cross-Train movement, they count toward completion and the training streak.
 - **The whole-mile rule** (running plans): every run session totals a whole number of miles — on quality days the warm-up, the work, and the cool-down are each whole miles (warm-up 1 or 2 mi), with interval recovery prescribed by time so the arithmetic always holds. Race day (26.2) is the sole intentional exception. See "The whole-mile rule and other invariants".
 - **Calendar**: weeks run Monday–Sunday. Anchor race plans so race day falls in the final week (start Monday = the Monday `weeks` back from race week). Compute every date in python; if the athlete named rest weekdays, generate the literal list of matching dates across the whole span — including partial first and last weeks — and make each one a Rest day.
 
@@ -116,7 +117,7 @@ Emit `athlete/plan.json` conforming exactly to `templates/plan.schema.json`:
         {
           "date": "YYYY-MM-DD",
           "weekday": "Mon",
-          "type": "Easy | Recovery | Tempo | Interval | Long | Marathon-Pace | Cross-Train | Rest | Race | Lift | Shakeout",
+          "type": "Easy | Recovery | Tempo | Interval | Long | Marathon-Pace | Walk | Cross-Train | Rest | Race | Lift | Shakeout",
           "title": "Tempo · 5 mi @ threshold",
           "total_miles": 7,
           "warmup": "1 mi @ Easy",
@@ -136,13 +137,13 @@ Emit `athlete/plan.json` conforming exactly to `templates/plan.schema.json`:
 }
 ```
 
-Field semantics that trip people up: `wo_miles` is the whole work block *including* recovery jogs; `warmup`/`cooldown` are display strings (recompute numbers as `total_miles − wo_miles` or by parsing); `weekly_miles` sums run miles only — Cross-Train and Rest contribute 0, but a Race day's miles count; non-running days may omit run fields; every day starts `status: "scheduled"` with `actual: null`. Set `meta.status` to `"active"` and record your key design decisions in `meta.methodology` (goal verdict, anchor evidence, cutback/taper placement).
+Field semantics that trip people up: `wo_miles` is the whole work block *including* recovery jogs; `warmup`/`cooldown` are display strings (recompute numbers as `total_miles − wo_miles` or by parsing); `weekly_miles` sums run miles only — Walk, Cross-Train, and Rest contribute 0, but a Race day's miles count; non-running days may omit run fields; every day starts `status: "scheduled"` with `actual: null`. Set `meta.status` to `"active"` and record your key design decisions in `meta.methodology` (goal verdict, anchor evidence, cutback/taper placement).
 
 ### 7. Run the invariant checklist — and refuse to present a violating plan
 
 The original generator exits with "Plan has fractional miles — fix before shipping." rather than write a broken plan. You hold the same standard. Verify programmatically, in python — never by eyeballing:
 
-1. **Whole miles**: every run day's `total_miles` is an integer (Cross-Train, Rest, Lift, and Race are exempt; 26.2 is the only sanctioned fraction).
+1. **Whole miles**: every run day's `total_miles` is an integer (Walk, Cross-Train, Rest, Lift, and Race are exempt; 26.2 is the only sanctioned fraction).
 2. **Segment sum**: on any day with a warm-up or cool-down, warm-up + `wo_miles` + cool-down = `total_miles`. Continuous runs (no warm-up, no cool-down) set `wo_miles = total_miles` instead.
 3. **Interval arithmetic**: work block = reps × rep distance + (reps − 1) × jog.
 4. **Week sum**: `weekly_miles` equals the sum of its days' miles.
@@ -227,4 +228,4 @@ Write to `athlete/profile.md`: the derived pace zones, the goal verdict with its
 
 Present: a one-line summary grounded in observed data ("Built a 12-week half build around your current 22 mi/wk base and 9:05 easy pace"), the goal verdict, the shape of the build (phases, cutback weeks, peak long run, taper), and the week 1 table. Note that the invariant check passed.
 
-Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, generate the visual dashboard (`dashboard`), or set up fueling targets to match the new volume (`nutrition-setup`).
+Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, or generate the visual dashboard (`dashboard`). Always close with the cadence line: tomorrow morning, say "good morning" and I'll run your check-in; on Monday, ask "how was my week?" for your first review.

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "agent-fitness-coach/templates/plan.schema.json",
   "title": "Training plan (athlete/plan.json)",
-  "description": "Canonical machine-readable training plan. plan.json is the single source of truth: athlete/PLAN.md and athlete/dashboard.html are projections rendered from it and are never hand-edited. Written by the plan-builder and plan-adjust skills; actuals filled in by strava-sync, healthkit-import, and daily-checkin. Invariants that JSON Schema cannot express live in reference/training-rules.md ('The whole-mile rule and other invariants') and MUST be verified programmatically before a plan is presented: every run day's total_miles is a whole number (race day is the sole exception); warmup + workout + cooldown miles sum to total_miles on structured days; each week's weekly_miles equals the sum of its days' total_miles excluding Cross-Train and Rest; weekly growth and long-run jumps stay inside the progression guardrails; and the final week's Race day falls exactly on meta.race_date.",
+  "description": "Canonical machine-readable training plan. plan.json is the single source of truth: athlete/PLAN.md and athlete/dashboard.html are projections rendered from it and are never hand-edited. Written by the plan-builder and plan-adjust skills; actuals filled in by strava-sync, healthkit-import, and daily-checkin. Invariants that JSON Schema cannot express live in reference/training-rules.md ('The whole-mile rule and other invariants') and MUST be verified programmatically before a plan is presented: every run day's total_miles is a whole number (race day is the sole exception); warmup + workout + cooldown miles sum to total_miles on structured days; each week's weekly_miles equals the sum of its days' total_miles excluding Walk, Cross-Train, and Rest; weekly growth and long-run jumps stay inside the progression guardrails; and the final week's Race day falls exactly on meta.race_date.",
   "type": "object",
   "required": ["meta", "paces", "weeks"],
   "properties": {
@@ -132,7 +132,7 @@
         "weekly_miles": {
           "type": "number",
           "minimum": 0,
-          "description": "Run miles for the week: sum of days' total_miles excluding Cross-Train and Rest. Includes the race itself, so race week may be fractional (e.g. 40.2)."
+          "description": "Run miles for the week: sum of days' total_miles excluding Walk, Cross-Train, and Rest. Includes the race itself, so race week may be fractional (e.g. 40.2)."
         },
         "cutback": {
           "type": "boolean",
@@ -167,7 +167,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["Easy", "Recovery", "Tempo", "Interval", "Long", "Marathon-Pace", "Cross-Train", "Rest", "Race", "Lift", "Shakeout"],
+          "enum": ["Easy", "Recovery", "Tempo", "Interval", "Long", "Marathon-Pace", "Walk", "Cross-Train", "Rest", "Race", "Lift", "Shakeout"],
           "description": "Session type. Drives colors/icons in projections and zone selection in grading. A taper-week race-rhythm session is Marathon-Pace, not Tempo."
         },
         "title": {
@@ -177,7 +177,7 @@
         "total_miles": {
           "type": "number",
           "minimum": 0,
-          "description": "Whole session distance: warmup + workout + cooldown. A whole number for every run day (the race's 26.2/13.1 is the sole exception); 0 for Rest, Cross-Train, and Lift days."
+          "description": "Whole session distance: warmup + workout + cooldown. A whole number for every run day (the race's 26.2/13.1 is the sole exception); 0 for Rest, Walk, Cross-Train, and Lift days."
         },
         "warmup": {
           "type": ["string", "null"],
@@ -201,7 +201,7 @@
         },
         "duration_min": {
           "type": ["number", "null"],
-          "description": "Planned duration in minutes for time-based sessions (Lift, Cross-Train). Null for distance-based runs."
+          "description": "Planned duration in minutes for time-based sessions (Lift, Walk, Cross-Train). Null for distance-based runs."
         },
         "strength": {
           "type": ["string", "null"],

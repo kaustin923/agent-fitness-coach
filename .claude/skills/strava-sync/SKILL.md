@@ -26,7 +26,7 @@ Files read:
 Tools, in priority order:
 
 1. **Strava MCP connector** (best): `list_activities`. Exact prefixes vary by harness — on claude.ai the tool is `mcp__claude_ai_Strava__list_activities`; discover what is available (ToolSearch in Claude Code) and adapt. Related tools you may use for enrichment: `get_athlete_profile`, `get_athlete_zones`, `get_activity_performance`.
-2. **Manual Strava API** (fallback): requires a one-time OAuth bootstrap — walk the athlete through the cookbook in `guides/02-getting-your-data.md`, which produces `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, and `STRAVA_REFRESH_TOKEN` in an untracked `.env`.
+2. **Manual Strava API** (fallback): requires a one-time OAuth bootstrap — walk the athlete through the cookbook in `guides/02-getting-your-data.md` (Path C), which produces `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, and `STRAVA_REFRESH_TOKEN` in an untracked `.env`.
 3. **Paste or export** (last resort): the athlete pastes activities from the Strava app or drops a CSV/GPX export; normalize to the same shape as everything else and continue from step 5.
 
 What to ask the athlete: normally nothing. The only question this skill asks is about past planned runs with no Strava match (step 9).
@@ -34,6 +34,10 @@ What to ask the athlete: normally nothing. The only question this skill asks is 
 ## Procedure
 
 Compute everything with python — never do date, pace, or mileage arithmetic in your head.
+
+### 0. Connector check
+
+Look for the Strava MCP tools before anything else — in Claude Code, search the available tools (ToolSearch) for `strava`; on claude.ai, check for `mcp__claude_ai_Strava__*`. If nothing surfaces, **do not jump to the manual API**: the connector is a five-minute setup, and walking the athlete through it beats maintaining OAuth credentials forever. Follow Path A in `guides/02-getting-your-data.md` — enable the Strava connector on claude.ai (Settings → Connectors → Strava → Connect); in Claude Code, the same account's connectors surface as `mcp__claude_ai_Strava__*` tools (exact mechanics vary by version — re-check the tool list after connecting). Only when the connector genuinely can't be enabled do you fall back to the manual-API cookbook (Path C) or paste/export.
 
 ### 1. Date ritual
 
@@ -84,7 +88,7 @@ Map every activity to one shape:
 | `sec` | `moving_time` | never `elapsed_time` |
 | `name`, `id` | as-is | |
 
-Filter to `sport_type === "Run"` (exact string) for plan matching. `VirtualRun` and `TrailRun` are excluded by default — if the athlete runs on trails or a treadmill, ask once and widen the filter, recording the choice in `athlete/profile.md`.
+Filter to `sport_type === "Run"` (exact string) for plan matching. `VirtualRun` and `TrailRun` are excluded by default — if the athlete runs on trails or a treadmill, ask once and widen the filter, recording the choice in `athlete/profile.md`. If the plan contains `Walk` days, additionally match `sport_type === "Walk"` activities to planned Walk days by local date (duration ≥ 60% of the planned `duration_min`) and mark them done; bonus walks on other days stay ignored, as ever.
 
 ### 6. Match runs to plan days
 
@@ -150,7 +154,7 @@ Compute first, then narrate. The digest:
 
 - **Synced N runs** and the window, labeled with provenance: `Synced from Strava · <date>`.
 - **This week**: miles run vs. planned miles *due by today* (run days this week with date ≤ today, excluding `Race`), and runs done of runs due.
-- **Season**: total credited miles, the date-to-date ahead/behind delta (`round(actual_to_date − planned_due_to_date)` per `## Completion stats`), and the current run streak (an unchecked *today* never breaks the streak — the athlete may run tonight; an unchecked past day does).
+- **Season**: total credited miles, the date-to-date ahead/behind delta (`round(actual_to_date − planned_due_to_date)` per `## Completion stats`), and the current training streak per `## Adherence and streaks` in `reference/tracking.md` (an unchecked *today* never breaks the streak — the run may still happen or sync tonight; an unchecked past planned day does).
 - **New matches**: one line per newly matched run with its grade.
 - **Not yet on Strava**: the gap list from step 9, if any.
 
@@ -160,7 +164,7 @@ Example shape:
 Synced 4 runs from Strava · 2026-07-06
 
 This week (W7, Mon 07-06 – Sun 07-12): 6.9 of 7 mi due · 1 of 1 run done
-Season: 148 mi logged · 4 mi ahead of plan · 9-day run streak
+Season: 148 mi logged · 4 mi ahead of plan · 9-day training streak
 
 New matches
   Sat 07-04  Long · 12 mi          12.2 mi @ 9:18   On target

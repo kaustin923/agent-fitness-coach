@@ -78,6 +78,17 @@ Starting volume and frequency by running background (for athletes without an exe
 
 Distance defaults for general plans: easy runs 3–5 km for beginners (not 5+ miles), 5–8 km intermediate, 8–13 km experienced; the long run is ~1.5× the longest easy run of that week; the recovery run is the shortest run of the week, minimum 2 km.
 
+## Walking and general-health progression
+
+For general-health athletes whose base modality is walking (usually paired with light strength), the run ladder's logic carries over with minutes as the currency:
+
+- **Prescribe by duration, not distance.** Walk sessions are `type: "Walk"` days with `duration_min` set; they carry no run miles, so `weekly_miles` stays a running-only number and the whole-mile rule doesn't apply. Unlike bonus Cross-Train movement, planned Walk sessions count toward completion and the training streak (`reference/tracking.md`, `## Completion stats`).
+- **Weekly minutes grow at most ~10–15% in load weeks** — the same guardrail as run mileage. A sensible cold start is 3 × 20–30 min; someone already walking daily starts from their observed volume, exactly like runners.
+- **One long walk per week**, growing toward 60–90 min and never more than 10–15 min above the previous peak — the walking analogue of the 2-mile long-run cap.
+- **Cutback weeks land every 3rd–4th week**: weekly minutes drop 20–25%, structure unchanged, same as the run ladder.
+- **Intensity cue: brisk.** You can talk, but you couldn't sing — purposeful enough to raise the breathing without ending the conversation. Once the base is comfortable, one or two walks a week may add pickups (3–5 × 2–3 min at a deliberately quicker clip).
+- **Optional light-strength pairing**: 2 short full-body sessions per week using the beginner structure in `## Strength programming` (RPE 7, ~2 reps in reserve), placed away from the long walk.
+
 ## Workout construction
 
 Prescription text is part of the contract — graders parse it (see `reference/tracking.md`), so use these exact templates. Pace ranges come from the plan's `paces` table; `{easy}`, `{tempo}`, `{interval}`, `{mp}` below are ranges like `9:15-9:45`.
@@ -156,9 +167,9 @@ The whole-mile rule is the exemplar athlete's firm preference and a good default
 Before presenting any plan (new or adjusted), run this checklist in python and refuse to present on any violation — the original generator exits with `"Plan has fractional miles — fix before shipping."` and so should you:
 
 1. For every quality day: `warmup + wo_miles + cooldown == total_miles`.
-2. For every run day: `total_miles` is an integer. Exempt types: `Cross-Train`, `Rest`, `Race` (26.2), `Lift`, `Shakeout` only if the athlete waives the rule for shakeouts (the exemplar keeps them whole).
+2. For every run day: `total_miles` is an integer. Exempt types: `Walk`, `Cross-Train`, `Rest`, `Race` (26.2), `Lift`, `Shakeout` only if the athlete waives the rule for shakeouts (the exemplar keeps them whole).
 3. For every interval day: the work block equals `R×D + (R−1)×J` and matches the parenthetical in the prescription text.
-4. For every week: `weekly_miles == round(sum of total_miles over run days, 1)` — race day included, Cross-Train/Rest/Lift excluded.
+4. For every week: `weekly_miles == round(sum of total_miles over run days, 1)` — race day included, Walk/Cross-Train/Rest/Lift excluded.
 5. The long run never exceeds the previous peak long run by more than 2 mi (post-cutback recovery weeks are exempt from week-over-week comparison); load-week growth ≤ ~15%; cutbacks present every 3rd–4th week.
 6. Race-date alignment: the final week's `Race` day date equals `meta.race_date`, and the plan start is anchored so `start_date + (weeks−1)×7 + 6 days` lands on the race weekday. Verify the race date's weekday with python (`date.strftime('%A')`) and print it.
 7. Every day's `date` falls inside `[meta.start_date, meta.end_date]`; a generated day outside the window is a bug, not a bonus (the source app silently dropped such days — log them instead).
@@ -262,7 +273,7 @@ Prefer adjusting an existing plan over regenerating from scratch: regeneration l
 Never build a plan from self-report alone. Before generating, pull the last 28 days of activities (Strava MCP `list_activities`, or the athlete's health files) and aggregate:
 
 - Bucket: last 7 days = "this week"; days 8–28 = trailing 3-week baseline (divide totals by 3 for per-week figures).
-- Compute: run count, total miles (meters ÷ 1609.34), average pace (total seconds ÷ total miles), longest recent run, days since last run and last lift, lifts per week, average daily active calories.
+- Compute: run count, total miles (meters ÷ 1609.34), average pace (total seconds ÷ total miles), longest recent run, days since last run and last lift, lifts per week, average daily active kcal (movement burn from the health files).
 - Trend: this-week miles ÷ baseline per-week miles, using the bands in `reference/tracking.md` (≥110% ramping up, ≤80% backing off, else steady).
 
 Then apply these directives:

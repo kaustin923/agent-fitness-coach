@@ -62,7 +62,7 @@ One dark-gradient hero card plus a "This week" strip.
 
 Five cards; on desktop (`min-width: 900px`) a two-column grid with the header card spanning both columns and **both charts fixed at 190px height** so they align.
 
-1. **Header card:** a 118px completion ring (spec below) plus four stat tiles — runs completed "X / Y", miles logged, miles to go, run streak — all `.tnum`.
+1. **Header card:** a 118px completion ring (spec below) plus four stat tiles — runs completed "X / Y", miles logged, miles to go, training streak — all `.tnum`.
 2. **Current fitness:** synced date label ("Synced from Strava · `<date>`"), four cells — last-7-day miles + run count, 28-day average pace, longest recent run, 28-day total miles + runs — a four-bar weekly sparkline (oldest→newest, last bar accent), and a "Latest: `<name>` · X mi @ P/mi · `<date>`" line. All values come straight from `LOG.fitness` (computed at sync time per `reference/tracking.md`, `## Current fitness`); if absent, show a prompt to sync instead of zeros.
 3. **Cumulative miles:** dashed plan line vs solid accent actual line with a translucent area fill and a dot on the latest actual point; legend with plan total and miles run; an "N mi ahead of/behind plan" header stat.
 4. **Weekly mileage:** one bar per week against a 10-mile-gridline axis; inner fill = completion fraction; current week outlined; taper/race weeks tinted; odd week numbers as x labels.
@@ -70,7 +70,7 @@ Five cards; on desktop (`min-width: 900px`) a two-column grid with the header ca
 
 ## Design system
 
-Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/06-surfacing.md`):
+Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/05-surfacing.md`):
 
 ```css
 :root {
@@ -98,6 +98,7 @@ Type → color / icon / short label (badges pair the tint background with the sa
 | Long | green | map | Long |
 | Marathon-Pace | violet | flag | MP |
 | Cross-Train, Lift | teal | dumbbell | Lift |
+| Walk | teal | route | Walk |
 | Rest | faint | moon | Rest |
 | Race | flame | trophy | Race |
 
@@ -113,10 +114,10 @@ Rendering math — the constants and formulas here mirror `reference/tracking.md
 
 - **Done state:** a day is done when `LOG.done[date]` is true or the plan day's `status` is `"completed"`.
 - **Credited miles per day (`loggedMi`):** not done → 0; done with a matched activity → the actual distance; done without one → the planned `total_miles`. Every mileage stat (bar fills, cumulative actual, miles logged, miles to go) builds on this.
-- **Completion:** denominator = "plan days with planned miles > 0 plus standalone Lift days"; Rest, Cross-Train, and active-recovery days are excluded (`reference/tracking.md`, `## Completion stats`). `pct = Math.round(done/total*100)`.
+- **Completion:** denominator = "plan days with planned miles > 0, plus standalone Lift days and planned Walk sessions"; Rest, Cross-Train, and active-recovery days are excluded (`reference/tracking.md`, `## Completion stats`). `pct = Math.round(done/total*100)`.
 - **Ring geometry:** size 118, stroke 11, `r=(118-11)/2`, circumference `c=2πr`, `stroke-dashoffset = c*(1-Math.min(1,pct/100))`, rotated −90°, gradient stroke `#6d28d9 → #4f46e5`, round linecap.
 - **Miles to go:** `Math.max(0, Math.round(planTotal - milesLogged))`.
-- **Streak:** walk run-days newest-first; done increments; an un-done **today** is skipped without breaking (the athlete may still run); an un-done past day breaks.
+- **Streak:** the training streak (`reference/tracking.md`, `## Adherence and streaks`) — walk actionable plan days newest-first (the `## Completion stats` denominator; Rest and Cross-Train days neither count nor break); done increments; an un-done **today** is skipped without breaking (the day isn't over); an un-done past day — including yesterday — breaks. Cap at 365.
 - **Ahead/behind:** date-to-date, never week-to-week — planned miles *due by today* (excluding the Race day) vs credited miles through today; whole-week comparisons always read "behind" mid-week.
 - **Cumulative chart:** both series start with a week-0 origin point at 0 (otherwise a one-week-old actual line is a single invisible point); the actual series is `null` after the current week so the line stops at now; y-axis max `Math.max(50, Math.ceil(planTotal/100)*100)` with quarter gridlines.
 - **Weekly bars:** axis max `Math.ceil(maxWeekly/10)*10`; bar height `Math.max(1, planned/axisMax*100)`%; fill `Math.min(100, doneMiles/planned*100)`%; each bar carries `role="img"` and an `aria-label` like "Week 4 · 29 mi planned · 21 done".
@@ -131,7 +132,7 @@ Verification checklist (run before publishing, every time):
 2. Render at five pinned dates by setting `TODAY_OVERRIDE`: before plan start, mid-build, a taper week, race day, the day after the race. Each must produce its special state, not a generic fallback.
 3. `grep -c ':60' athlete/dashboard.html` on rendered pace strings — must be zero.
 4. Confirm dark mode by toggling `data-theme` (or your OS scheme): both themes readable, tints visible.
-5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`).
+5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/05-surfacing.md`).
 
 ## Output
 

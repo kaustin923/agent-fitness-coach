@@ -19,7 +19,7 @@ The last three weeks of a build are where plans get sabotaged — by cramming, b
 - `athlete/profile.md` — weight_kg (fueling math), declared units, goal verdict and watch-list ("revisit target if MP segments feel easy").
 - `athlete/log.json` and recent `actual` blocks in plan.json — the fitness evidence for pacing decisions.
 - Strava MCP `list_activities` / `get_activity_performance` when connected (prefixes vary by harness, e.g. `mcp__claude_ai_Strava__list_activities`).
-- Reference: `reference/training-rules.md` ("Taper and race week"), `reference/pace-zones.md` ("Riegel race-time prediction"), `reference/tracking.md` (grading), `reference/formulas.md` (the athlete's energy and macro baselines), `reference/safety.md`.
+- Reference: `reference/training-rules.md` ("Taper and race week"), `reference/pace-zones.md` ("Riegel race-time prediction"), `reference/tracking.md` (grading), `reference/safety.md`.
 
 ## Procedure
 
@@ -62,9 +62,9 @@ Sun 10-11  RACE — 26.2 mi, target 3:45 (8:34/mi)
 
 Race-week conventions: shakeouts use the template `N mi easy @ {range} + K x 100m strides` with the strides count tapering (4 → 4 → 3); prescribe race-week easy running ~15 s/mi *slower* than the plan's Easy zone (the zone table is for training weeks — race week is deliberately softer), with the final-day shakeout just "very easy".
 
-**Fueling** — compute the numbers in python from `weight_kg` in the profile; the athlete's calorie and macro baselines come from `athlete/macros.md` and the math in `reference/formulas.md`:
+**Fueling** — compute the numbers in python from `weight_kg` in the profile. This is informational race-week guidance, not a diet prescription — see `reference/safety.md` (`## Nutrition is out of scope`):
 
-- Carb load for races over ~90 minutes: 8–10 g carbs per kg body weight per day for the final 36–48 hours. That's a *shift* toward carbs at roughly normal calories — not extra eating: protein stays near its floor, fat and fiber come down to make room. Give the athlete their literal number ("at 70 kg that's 560–700 g of carbs a day") and a sample day if they want one.
+- Carb load for races over ~90 minutes: 8–10 g carbs per kg body weight per day for the final 36–48 hours. That's a *shift* toward carbs at roughly normal calories — not extra eating: protein stays steady, fat and fiber come down to make room. Give the athlete their literal number ("at 70 kg that's 560–700 g of carbs a day") and a sample day if they want one.
 - Expect the scale up 1–2 kg from glycogen and its water. That is stored race fuel, not fat — say so before they notice, and do not cut calories in race week.
 - Race morning: a familiar, rehearsed breakfast 2–3 hours before the start, roughly 1–2 g carbs/kg, low fiber, low fat.
 - In race: 30–60 g carbs per hour starting ~45 minutes in, using exactly what was practiced on long runs; drink to thirst.
@@ -98,7 +98,7 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 - Taper is protection, not punishment. Never add volume or new quality inside the taper to "make up" for a rough build — the fitness is already decided.
 - Every countdown, split, and gram of carbs is computed in python; every weekday is paired with its date from the table.
-- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file.
+- Fueling guidance uses the athlete's own body weight — literal grams, not generic advice — and stays informational: this coach doesn't prescribe diets (`reference/safety.md`, `## Nutrition is out of scope`).
 - Race-week changes to plan.json go through the `plan-adjust` constraints and invariant checks like any other edit; PLAN.md is regenerated, never hand-edited.
 - Illness, injury, or pain outranks the race. Apply `reference/safety.md` without hedging.
 - Day-after-race is a celebration, not a review. Deep analysis waits for the athlete to ask, or for `weekly-review`.
@@ -108,4 +108,4 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 Depends on mode — taper audit: findings plus any fixes applied and the dress-rehearsal status; race week: the countdown card, fueling numbers, and pacing card; post-race: the celebration, the recorded result, and the recovery week.
 
-Then suggest 2–3 next actions (skip if you just asked a question). Taper/race week: a morning `daily-checkin` through race day, the pacing card as a `dashboard` refresh, `strava-sync` after the dress rehearsal. Post-race: `weekly-review` of the whole build once the legs recover, `plan-builder` for the next goal, or `nutrition-setup` to reset targets for the off-season.
+Then suggest 2–3 next actions (skip if you just asked a question). Taper/race week: a morning `daily-checkin` through race day, the pacing card as a `dashboard` refresh, `strava-sync` after the dress rehearsal. Post-race: `weekly-review` of the whole build once the legs recover, `plan-builder` for the next goal, or a `dashboard` refresh so the finished build — race included — is captured in one page.

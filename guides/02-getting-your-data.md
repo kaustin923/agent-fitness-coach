@@ -7,7 +7,7 @@ Coaching quality scales with evidence. A coach that can see your actual runs gra
 Work down this list and stop at the first yes:
 
 1. **Can you connect the Strava MCP connector?** (claude.ai, or Claude Code with the connector configured.) Do it — this is the best path: live activity data, zero maintenance. → Path A
-2. **Do you have an iPhone?** The Apple Health export is the *richest* source — it adds active energy, steps, and weight history, which power the nutrition side (TDEE) in a way activity data alone can't. → Path B. Paths A and B together are the full-fidelity setup.
+2. **Do you have an iPhone?** The Apple Health export is the *richest* source — it adds active energy, steps, and weight history, giving your coach a daily-movement picture and a weight trend that activity data alone can't. → Path B. Paths A and B together are the full-fidelity setup.
 3. **Do you want an always-on deployed dashboard that syncs itself?** You'll need your own Strava API credentials and a tiny serverless proxy. → Path C
 4. **None of the above?** Tell your coach what you did, in plain language. This path always works and is never wrong to use. → Path D
 
@@ -15,14 +15,14 @@ Whatever the source, everything is normalized into the same files: matched activ
 
 ## Path A — the Strava MCP connector
 
-**Setup.** In claude.ai: Settings → Connectors → add Strava and authorize it. In Claude Code, add the Strava MCP server to your configuration. That's the whole setup — OAuth, token refresh, and rate limiting are the connector's problem, not yours.
+**Setup.** In claude.ai: **Settings → Connectors → Strava → Connect**, then approve access in the Strava window that opens. In Claude Code, the same account's connectors surface as MCP tools named `mcp__claude_ai_Strava__*` — verify with `/mcp`, or just ask the coach whether it can see its Strava tools. If they don't appear (exact mechanics vary by version), you can instead add any Strava MCP server directly with `claude mcp add`. Either way, that's the whole setup — OAuth, token refresh, and rate limiting are the connector's problem, not yours. And you don't have to get this right up front: if you say "sync my Strava" with no connector present, the `strava-sync` skill walks you through these steps before it ever falls back to Path C's manual cookbook.
 
 **What your coach gets.** The connector exposes these tools (short names; the exact prefix varies by harness — for example `mcp__claude_ai_Strava__list_activities`):
 
 | Tool | Used for |
 |---|---|
 | `list_activities` | The workhorse: activities over a date range, with distance, moving time, and pace |
-| `get_athlete_profile` | Sex, weight (always kg on the wire), measurement preference — bootstraps intake |
+| `get_athlete_profile` | Weight (always kg on the wire) and measurement preference — bootstraps intake |
 | `get_athlete_zones` | Heart-rate zones for the profile |
 | `get_activity_streams` | Per-second streams (pace, HR) for deep-dives on a single run |
 | `get_activity_performance` | Performance summaries for an activity |
@@ -52,7 +52,7 @@ Apple Health is the union of everything your devices know: every workout from ev
 | Body mass records | `weight_kg` in `daily.csv` and `athlete/weight-log.csv` |
 | `HKWorkout` records (type, duration, kcal, distance) | Rows in `athlete/health/workouts.csv`, then matched to plan days per `reference/tracking.md` |
 
-The active-energy column is the quiet star: once at least 7 of the last 28 days have energy data, your maintenance calories are computed from *measured* burn instead of an activity multiplier (`reference/formulas.md` § Maintenance calories (TDEE)).
+The active-energy and step columns feed the weekly activity-trend callouts in your Monday review (`reference/insight-rules.md`), and the weight history feeds the smoothed weight trend (`reference/tracking.md`, `## Weight trend`) without you ever typing a number.
 
 **The Strava→Health relay.** If your runs live on Strava but you want them flowing into Health (and from there into your exports), turn on Strava's own relay: in the Strava app, **Settings → Applications, Services, and Devices → Health → connect → enable "Send workouts to Health."** From then on, Strava workouts arrive as HealthKit data — one pipeline, and notably the pipeline Strava itself sanctions for downstream use (see the compliance section below). If you run both Path A and Path B, the import skill dedupes: a Strava activity and a Health workout starting within 3 minutes of each other with the same type count once.
 
@@ -131,6 +131,19 @@ The `daily-checkin` skill records it in `athlete/log.json` and marks the plan da
 
 Chat logging also backstops every other path: a treadmill run that never hit Strava, a watch that died mid-run — say the word and it's logged.
 
+## The wearables bridge — which path does your watch take?
+
+You don't need any particular watch, and you don't need this coach to speak your watch's protocol — you need your watch's data to reach Strava or Apple Health, and nearly every device made in the last decade does one or both:
+
+| Device | Route in | Notes |
+|---|---|---|
+| Garmin, Coros, Polar, Suunto, Wahoo | Native auto-sync to Strava → Path A | Every one of these vendors ships a "connect to Strava" toggle in its companion app or web settings. Flip it once; new activities appear on Strava within minutes of saving. |
+| Whoop | Strava or Apple Health sync → Path A or B | Workouts arrive fine. Whoop's headline numbers — HRV, sleep, strain — are **not** modeled by this coach; they stay behind, and pretending otherwise would be dishonest. |
+| Apple Watch | Apple Health export → Path B | Workouts, active energy, steps, and weigh-ins all ride the same export. |
+| Fitbit | No clean path | Fitbit-to-Strava bridges are third-party and flaky. Chat logging (Path D) works and is honest. |
+
+The upshot: this coach works with any watch that syncs to Strava or Apple Health — which is nearly all of them.
+
 ## What each path yields
 
 | Data | A: Strava MCP | B: Health export | C: Manual API | D: Chat |
@@ -139,7 +152,7 @@ Chat logging also backstops every other path: a treadmill run that never hit Str
 | Auto-confirmation of plan days | Yes | Yes | Yes | Manual |
 | Run grading vs plan | Yes | Yes | Yes | If pace given |
 | Heart-rate zones / HR data | Zones + activity HR | Workout HR | Summary HR when present | No |
-| Active energy + steps (feeds TDEE) | No | **Yes** | No | Self-reported |
+| Active energy + steps (daily movement) | No | **Yes** | No | Self-reported |
 | Weight history | Current weight only | Yes | No | Weigh-ins in chat |
 | Per-second streams / splits | Yes (`get_activity_streams`) | No | Per-activity calls | No |
 | Freshness | On demand | As often as you export | On demand | Live |

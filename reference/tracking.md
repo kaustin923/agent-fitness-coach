@@ -1,6 +1,6 @@
 # Tracking
 
-How real-world activities become verified plan progress: matching, pace math, grading, fitness computation, adherence, completion stats, and goals. These rules are consumed by the strava-sync, healthkit-import, daily-checkin, weekly-review, and dashboard skills. All state lives in `athlete/log.json` (`done` map, `activities` map, `fitness` block) and in the `actual`/`status` fields of `athlete/plan.json`.
+How real-world activities become verified plan progress: matching, pace math, grading, fitness computation, streaks, completion stats, the weight trend, and goals. These rules are consumed by the strava-sync, healthkit-import, daily-checkin, weekly-review, and dashboard skills. All state lives in `athlete/log.json` (`done` map, `activities` map, `fitness` block), in the `actual`/`status` fields of `athlete/plan.json`, and — for weigh-ins — in `athlete/weight-log.csv`.
 
 Compute everything here in python. Two constants recur everywhere: 1 mile = 1609.34 m, and pace always uses **moving time**, not elapsed time.
 
@@ -114,19 +114,17 @@ Two conventions that keep the picture honest:
 
 ## Adherence and streaks
 
-**Macro adherence** counts, over the last 30 days, the days whose totals land within the adherence bands defined in `reference/formulas.md` (±10% of the calorie target, ±15% for macros). Procedure: for each day, total the food log **scaled by servings** (per-serving values × servings — forgetting the multiplier is the single most common tracking bug), compare against the current targets in `athlete/macros.md`, count the day if within both bands. No calorie target set → adherence is 0, not an error.
+**Training adherence** is completion: the ring, the weekly percentage, and the plan-vs-actual math in `## Completion stats` below are the adherence numbers — there is no separate adherence metric.
 
-**Logging streak** (food log): if today has at least one logged item, start counting at today; otherwise start at yesterday — an empty today never breaks the streak, because the day isn't over. Walk backward while each day has a log; cap at 365.
-
-**Run streak**: over plan days with planned miles > 0 and date ≤ today, newest first: done → streak +1; not done and the day is today → skip without breaking (they may still run tonight); not done and in the past → stop.
+**Training streak** (the canonical streak — when any skill says "streak", it means this): consecutive planned training days completed. Only days that count toward the completion denominator participate — planned miles > 0, a standalone Lift, or a planned Walk session; Rest, Cross-Train, and active-recovery days neither extend the streak nor break it. Walk plan days with date ≤ today, newest first: done → streak +1; not done and the day is today → skip without breaking (the day isn't over — they may still train tonight); not done and in the past → stop. A skipped planned day breaks the streak; a rest day is invisible to it. Cap at 365.
 
 **Milestones**: both milestone ladders — in-chat and proactive — are canonical in `reference/insight-rules.md` (`## Celebrations`), along with the copy and dedupe rules; compute the streak here, look up the milestones there. Streaks celebrate presence; their absence is never mentioned — no guilt-trips over zeros.
 
 ## Completion stats
 
-**Completion ring** (this definition is canonical): denominator = plan days with planned miles > 0 plus standalone Lift days; Rest, Cross-Train, and active-recovery days are excluded. `done` = those marked done; `pct = round(done / denominator × 100)`, 0 when the plan has no countable days yet.
+**Completion ring** (this definition is canonical): denominator = plan days with planned miles > 0, plus standalone Lift days and planned Walk sessions; Rest, Cross-Train, and active-recovery days are excluded. `done` = those marked done; `pct = round(done / denominator × 100)`, 0 when the plan has no countable days yet.
 
-**Weekly completion %**: denominator = the **full Monday–Sunday schedule** of the current week, never week-to-date (a shrinking denominator shows a fake 100% on Wednesday). Count only actionable days — exclude `Rest` and active-recovery/`Cross-Train` recovery days from every completion denominator and every "did they train" check — and scope to the single active plan. No active plan, or no actionable days → the stat is hidden, not 0%. Week boundaries: weeks run Mon–Sun, and on a Sunday the "last completed week" ends today.
+**Weekly completion %**: denominator = the **full Monday–Sunday schedule** of the current week, never week-to-date (a shrinking denominator shows a fake 100% on Wednesday). Count only actionable days — exclude `Rest` and active-recovery/`Cross-Train` recovery days from every completion denominator and every "did they train" check; planned `Walk` sessions are actionable — and scope to the single active plan. No active plan, or no actionable days → the stat is hidden, not 0%. Week boundaries: weeks run Mon–Sun, and on a Sunday the "last completed week" ends today.
 
 **Miles credited per day** (`loggedMi`): not done → 0; done with a parseable synced distance → the actual distance; done with no synced activity → the planned miles (credit generously — a manually confirmed run without a watch still counts). This feeds every mileage stat below.
 
@@ -138,6 +136,20 @@ Two conventions that keep the picture honest:
 
 **No plan, but trained anyway**: when a week has no planned workouts but the athlete's device shows real sessions (duration ≥ 60 s, to exclude accidental starts), report the raw count as their training. Never render "0/0 workouts, 0% completion", and never say they skipped — there was nothing to skip.
 
+## Weight trend
+
+Storage: `athlete/weight-log.csv`, columns `date,weight_kg,source` — one row per local calendar date, upsert by date (a same-day re-log overwrites). `source` enum (this list is canonical): `chat`, `checkin`, `healthkit`, `manual`.
+
+- Convert on entry: kg = lb × 0.45359237, rounded to 2 decimals. Sanity range 20–350 kg (44–771 lb); refuse values outside it.
+- Backfill window: 30 days back to 1 day forward. **Reject** malformed or out-of-window dates for weight — never coerce them to today, because a coerced backfill silently overwrites today's real weigh-in.
+- A weigh-in logged for *today* also updates `weight_kg` in `athlete/profile.md` (it keeps the profile's weight current for anything that reads it); backfilled entries don't.
+
+**Trend** = latest − earliest over the last 14 days of entries, reported in the athlete's declared units (lb = kg × 2.20462). When discussing progress, show up to the last 5 entries and the delta. Actual weekly rate = (delta_kg ÷ days spanned) × 7; when a `weight_target` goal is active in `athlete/goals.md`, compare the rate against the pace that goal implies.
+
+**Nudging:** don't comment on small day-to-day moves; daily-fluctuation nudges erode trust. If there's been no weigh-in for 14 days, ask gently during progress conversations only — never as a standalone nag.
+
+Worked example — entries over the last 14 days: 83.1 → 82.8 → 82.5 → 82.4 → 82.2 kg. Trend = −0.9 kg (−2.0 lb) over 14 days ≈ 0.45 kg/week — against a `weight_target` goal pacing ~0.45 kg/week, that's on pace: say so with the numbers.
+
 ## Goals
 
 `athlete/goals.md` holds the athlete's measurable goals, one row each:
@@ -146,7 +158,7 @@ Two conventions that keep the picture honest:
 |---|---|
 | `id` | Short stable slug, e.g. `run-100-miles` |
 | `title` | Athlete-facing name |
-| `type` | `logging_streak` \| `workout_count` \| `macro_adherence_days` \| `weight_target` |
+| `type` | `workout_count` \| `training_streak` \| `weight_target` \| `distance_target` |
 | `target` | The number to reach |
 | `current` | Latest computed progress, in the target's units |
 | `end_date` | Deadline, `YYYY-MM-DD` |
@@ -154,7 +166,7 @@ Two conventions that keep the picture honest:
 
 Lifecycle:
 
-- **Created on demand by any skill** the moment the athlete states a measurable goal ("I want a 30-day logging streak") — there is no dedicated goal-setup flow.
-- **Refreshed weekly**: the weekly-review skill recomputes `current` from the definitions in this file (streaks, completion counts, adherence days, weight trend).
+- **Created on demand by any skill** the moment the athlete states a measurable goal ("I want to run 100 miles this quarter") — there is no dedicated goal-setup flow.
+- **Refreshed weekly**: the weekly-review skill recomputes `current` from the definitions in this file (training streaks, workout counts, distance totals, weight trend).
 - **Completed**: when `current` reaches `target`, flip `status` to `completed` — this triggers the goal-completed celebration in `reference/insight-rules.md`.
 - **Cancelled**: cancelling a goal is destructive — confirm per `reference/safety.md`, then set `status` to `abandoned` rather than deleting the row.

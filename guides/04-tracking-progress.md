@@ -86,22 +86,23 @@ Completion percentages are only motivating when they're true, and there are four
 
 Progress against volume uses the ahead/behind delta, computed **date-to-date**: planned run miles due *by today* (race day excluded) versus miles actually credited by today. Comparing whole-week totals mid-week always reads "behind"; date-to-date is honest on a Wednesday.
 
-### Macro adherence
+### The weight trend
 
-Nutrition adherence follows the same philosophy with different bands (canonical in [`reference/formulas.md`](../reference/formulas.md), "Macro adherence bands"): a day is adherent when calories land within ±10% of target and protein within ±15% — always computed from servings-scaled totals, always programmatically, counted over the last 30 days. The feedback loop between adherence, weight trend, and macro recalculation is [`05-nutrition-coaching.md`](05-nutrition-coaching.md)'s territory.
+Weigh-ins land in `athlete/weight-log.csv` from any source — a chat mention, a check-in prompt, a Health import. Single weigh-ins are noise (hydration alone swings a kilogram day to day), so the coach reports a *smoothed trend*, never the raw scale reading; the math is canonical in [`reference/tracking.md`](../reference/tracking.md), "Weight trend". Trend over weeks is signal; any single morning is not. One boundary the coach holds firmly: it tracks the trend and celebrates progress toward a `weight_target` goal, but it does not prescribe calories — diet questions get a referral to a registered dietitian (`reference/safety.md`, "Nutrition is out of scope").
 
 ### Streaks and the psychology of celebration
 
 Streaks work because they reward showing up, so the mechanics must never punish someone who is, in fact, showing up:
 
-- **Today gets grace.** An unchecked *today* never breaks a run streak — the athlete may run tonight. Only a missed *past* run day resets it. Logging streaks walk back from today, or from yesterday when today has no entries yet, capped at 365.
-- **Celebrate on schedule, not on repeat.** Streak milestones and "macros on point" fire at most once per day, with defined milestone ladders — the tables live in [`reference/insight-rules.md`](../reference/insight-rules.md), "Celebrations".
-- **Never send zeros.** A weekly recap of "0 workouts, 0 calories logged" is a guilt-trip wearing a party hat. Zero-valued lines are dropped; if every stat is zero, the message is not sent at all.
-- **Match the athlete's engagement.** Someone who hasn't logged food in a week gets a gentle on-ramp, not deficit-nagging about targets they aren't tracking. Skipped workouts get "what happened?" and encouragement — never shame. The full etiquette is in `reference/insight-rules.md`, "Proactive-message etiquette".
+- **What counts.** The training streak counts consecutive *planned training days* completed. Rest and cross-train days neither extend it nor break it; a skipped planned day breaks it. Exact rules: [`reference/tracking.md`](../reference/tracking.md), "Adherence and streaks".
+- **Today gets grace.** An unchecked *today* never breaks the streak — the athlete may train tonight. Only a missed *past* planned day resets it. The streak walks back from today, or from yesterday when today's session isn't done yet, capped at 365.
+- **Celebrate on schedule, not on repeat.** Streak milestones fire at most once per day, with defined milestone ladders — the tables live in [`reference/insight-rules.md`](../reference/insight-rules.md), "Celebrations".
+- **Never send zeros.** A weekly recap of "0 workouts" is a guilt-trip wearing a party hat. Zero-valued lines are dropped; if every stat is zero, the message is not sent at all.
+- **Match the athlete's engagement.** Someone with no training data in a week gets a gentle question, not a lecture about consistency. Skipped workouts get "what happened?" and encouragement — never shame. The full etiquette is in `reference/insight-rules.md`, "Proactive-message etiquette".
 
 ## The weekly review loop
 
-Once a week — Monday, over the last completed Monday-through-Sunday — the evidence gets synthesized into a review (`weekly-review` skill, report written to `athlete/reviews/YYYY-Www.md`). The cardinal rule, learned the hard way from language models fudging arithmetic: **compute first, narrate second.** Completion percentage, planned-vs-actual miles, the per-run grade table, macro adherence days, weight trend, streak, and the 4-week trend are all computed programmatically before a single sentence is written, and the narrative wraps around those fixed numbers. Prose never changes a number.
+Once a week — Monday, over the last completed Monday-through-Sunday — the evidence gets synthesized into a review (`weekly-review` skill, report written to `athlete/reviews/YYYY-Www.md`). The cardinal rule, learned the hard way from language models fudging arithmetic: **compute first, narrate second.** Completion percentage, planned-vs-actual miles, the per-run grade table, weight trend, training streak, and the 4-week trend are all computed programmatically before a single sentence is written, and the narrative wraps around those fixed numbers. Prose never changes a number.
 
 The review is also where plan adjustment triggers fire (`reference/training-rules.md`, "Plan adjustment rules"):
 
@@ -145,9 +146,9 @@ Here is the full loop on one week — week 7 of the 15-week marathon exemplar fr
 > | Thu | Tempo 8 | 8.1 mi @ 8:52 | ≈ 8:35 | Slower than target |
 > | Sat | Long 17 (3 @ MP) | 17.2 mi @ 9:22 | 9:30 | On target |
 >
-> Season: 2 mi behind plan · run streak 2 · 97% of run days completed.
+> Season: 2 mi behind plan · training streak 2 · 97% of run days completed.
 
-Notice the grading doing its job. Tuesday's 8:46 average would look disastrous against the 7:10–7:25 rep pace; against the blended 8:50 expectation it's dead on. Thursday's 8:52 is honestly outside the +15 s/mi tolerance of its 8:35 blend — but the session still *counts* (101% of planned distance), and the coach's note reads: "Tempo ran 17 s/mi warm on an 88°F day — heat, not fitness. Effort was right." The streak is 2, not 6: Saturday and Thursday are consecutive completed run days, and Wednesday's miss broke the chain behind them — but Sunday's rest day, being no run day at all, breaks nothing.
+Notice the grading doing its job. Tuesday's 8:46 average would look disastrous against the 7:10–7:25 rep pace; against the blended 8:50 expectation it's dead on. Thursday's 8:52 is honestly outside the +15 s/mi tolerance of its 8:35 blend — but the session still *counts* (101% of planned distance), and the coach's note reads: "Tempo ran 17 s/mi warm on an 88°F day — heat, not fitness. Effort was right." The streak is 2, not 6: Saturday and Thursday are the most recent consecutive completed planned days — Friday's strength day is a cross-train slot, which neither extends the streak nor breaks it, and Sunday's rest day likewise — while Wednesday's missed run broke the chain behind them.
 
 **Monday review.** Computed numbers first: 4/5 runs (80%), 38.4 vs 43 miles, one heat-flagged grade, 4-week trend 39 → 32 → 43 → 38.4 (the week-8 cutback is next, so the dip is by design). Verdict: at 80% completion, **no restructuring is suggested** — one missed easy run is a data point, not a trend. The review says exactly that, celebrates the long run's MP finish, and previews the cutback week. Had this been the *third* straight Wednesday miss, the review would have proposed the specific fix — "move Wednesday's easy run to Friday morning" — and offered to apply it via `plan-adjust`.
 
@@ -157,10 +158,9 @@ That's the whole system: evidence in, honest grades out, adjustments only when t
 
 | Question | File |
 |---|---|
-| Matching rubric, pace math, grading tolerances, fitness windows, streak and completion rules | [`reference/tracking.md`](../reference/tracking.md) |
-| Adherence bands, weight-trend math, energy bands | [`reference/formulas.md`](../reference/formulas.md) |
+| Matching rubric, pace math, grading tolerances, fitness windows, streak and completion rules, weight-trend math | [`reference/tracking.md`](../reference/tracking.md) |
 | Adjustment triggers and constraints, volume guardrails | [`reference/training-rules.md`](../reference/training-rules.md) |
 | Celebration ladders, proactive-message etiquette, insight cooldowns | [`reference/insight-rules.md`](../reference/insight-rules.md) |
 | Overtraining red flags, injury triggers | [`reference/safety.md`](../reference/safety.md) |
 
-And the machinery that runs it: `strava-sync` and `healthkit-import` (ingest + match), `daily-checkin` (verify yesterday, brief today), `weekly-review` (close the week), `dashboard` (see it all at once — [`06-surfacing.md`](06-surfacing.md)).
+And the machinery that runs it: `strava-sync` and `healthkit-import` (ingest + match), `daily-checkin` (verify yesterday, brief today), `weekly-review` (close the week), `dashboard` (see it all at once — [`05-surfacing.md`](05-surfacing.md)).
