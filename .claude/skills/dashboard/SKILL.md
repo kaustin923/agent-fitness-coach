@@ -70,7 +70,7 @@ Five cards; on desktop (`min-width: 900px`) a two-column grid with the header ca
 
 ## Design system
 
-Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/05-surfacing.md`):
+Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/06-surfacing.md`):
 
 ```css
 :root {
@@ -132,7 +132,7 @@ Verification checklist (run before publishing, every time):
 2. Render at five pinned dates by setting `TODAY_OVERRIDE`: before plan start, mid-build, a taper week, race day, the day after the race. Each must produce its special state, not a generic fallback.
 3. `grep -c ':60' athlete/dashboard.html` on rendered pace strings — must be zero.
 4. Confirm dark mode by toggling `data-theme` (or your OS scheme): both themes readable, tints visible.
-5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/05-surfacing.md`).
+5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`).
 
 ## Output
 

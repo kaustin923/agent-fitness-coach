@@ -42,6 +42,52 @@ Conventions (full rules in `reference/tracking.md`):
 - `pace` is mm:ss per mile — round total seconds first so `:60` can never appear.
 - `fitness.weekly` holds four rolling 7-day mileage buckets, oldest → newest (not calendar weeks). Sync windows start 35 days before the plan so week 1 already has 28-day data.
 
+## athlete/food-log/YYYY-MM.md — food log
+
+One file per month (this example: `athlete/food-log/2026-08.md`), one table per day, one row per food. Columns after Servings are **per-serving** values; day totals are always recomputed programmatically as Σ servings × per-serving — never summed by eye. Full conventions in `reference/food-logging.md`.
+
+```markdown
+## 2026-08-25 (Tue)
+
+| Meal | Food | Brand | Servings | Cal | P | C | F |
+|---|---|---|---|---|---|---|---|
+| breakfast | Greek yogurt, plain nonfat | Fage | 1.5 | 90 | 16 | 5 | 0 |
+| breakfast | Blueberries (1 cup) | Generic | 1 | 85 | 1 | 21 | 0.5 |
+| breakfast | Granola | Purely Elizabeth | 0.5 | 130 | 3 | 16 | 6 |
+| lunch | Chicken burrito bowl | Chipotle | 1 | 665 | 45 | 62 | 24 |
+| snack | Banana | Generic | 1 | 105 | 1 | 27 | 0.5 |
+| snack | Peanut butter (2 tbsp) | Jif | 1 | 190 | 7 | 8 | 16 |
+| dinner | Grilled salmon (6 oz) | Generic | 1 | 350 | 34 | 0 | 22 |
+| dinner | White rice, cooked (1 cup) | Generic | 2 | 205 | 4 | 45 | 0.5 |
+| dinner | Roasted broccoli w/ olive oil | Generic | 1 | 80 | 3 | 6 | 5 |
+```
+
+- Day totals are recomputed programmatically at read time, never stored in the file — a stored Total row goes stale the moment another food lands.
+- Brand is always attributed; `Generic` is the fallback, never blank.
+- Add-ons worth more than ~30 cal (dressing, oil, cheese) get their own row.
+- Quantity scales through Servings, not by editing per-serving values.
+
+## athlete/saved-meals.md — saved meals
+
+Reusable multi-item templates for the meals the athlete eats on repeat, created by the food-log skill from already-logged rows ("save that as my usual dinner"). One section per meal; re-logging writes one food-log row per item. Full conventions in `reference/food-logging.md` (`## Saved meals`).
+
+```markdown
+### Usual dinner
+default meal type: dinner · last used: 2026-08-25 · favorite: yes
+
+| food | brand | servings | cal | P | C | F |
+|---|---|---|---|---|---|---|
+| Grilled salmon (6 oz) | Generic | 1 | 350 | 34 | 0 | 22 |
+| White rice, cooked (1 cup) | Generic | 2 | 205 | 4 | 45 | 0.5 |
+| Roasted broccoli w/ olive oil | Generic | 1 | 80 | 3 | 6 | 5 |
+
+totals: 840 cal · 45 P · 96 C · 28 F
+```
+
+- The template owns snapshot copies of its rows — later edits to the food log never rewrite a saved meal.
+- The `totals` line is derived (per-serving × servings, summed) and recomputed programmatically whenever items change — never edited by hand.
+- Most-recently-used meals sort first; check for an existing name before appending, or every future "log my usual" doubles its rows.
+
 ## athlete/weight-log.csv — weigh-ins
 
 Upsert by date (one row per day, latest value wins). Stored in kg regardless of display units.
@@ -54,8 +100,8 @@ date,weight_kg,source
 2026-08-24,61.2,checkin
 ```
 
-- `source`: `chat` (athlete mentioned it) · `checkin` (weigh-in prompt) · `healthkit` (imported) · `manual` (hand-entered correction or backfill) — canonical enum in `reference/tracking.md` (`## Weight trend`).
-- A jump of ≥2 kg from the last entry triggers a "did you mean…?" check before writing.
+- `source`: `chat` (athlete mentioned it) · `checkin` (weigh-in prompt) · `healthkit` (imported) · `manual` (hand-entered correction or backfill) — canonical enum in `reference/formulas.md` (`## Weight trend math`).
+- A jump of ≥2 kg from the last entry triggers a "did you mean…?" check before writing, then an offer to recalculate macros.
 
 ## athlete/health/daily.csv — daily activity (HealthKit import)
 
@@ -69,7 +115,7 @@ date,active_kcal,steps,distance_m,exercise_min,stand_hours,weight_kg
 2026-08-25,812,18960,15870,66,13,
 ```
 
-- `active_kcal` and `steps` feed the weekly activity-trend callouts (`reference/insight-rules.md`) and the weekly review.
+- `active_kcal` feeds maintenance-calorie estimation once ≥7 of the last 28 days have energy data (`reference/formulas.md`); with `steps`, it also feeds the weekly activity-trend callouts (`reference/insight-rules.md`) and the weekly review.
 - Distances are meters for the whole day (walking + running), not just workouts.
 
 ## athlete/health/workouts.csv — workout sessions
@@ -90,7 +136,7 @@ hk-77d1e5,2026-08-24,2026-08-24T06:45:00,2026-08-24T07:25:00,40,running,382,6.4,
 
 ## athlete/goals.md — goals
 
-Any skill may read this; goals are created and edited in chat. `current` is recomputed from live stats (training streak, workout count, mileage, weight trend) whenever the coach reads the file — it is a projection, not a hand-maintained counter.
+Any skill may read this; goals are created and edited in chat. `current` is recomputed from live stats (training streak, logging streak, workout count, adherent days, mileage, weight trend) whenever the coach reads the file — it is a projection, not a hand-maintained counter.
 
 ```markdown
 # Goals
@@ -98,11 +144,13 @@ Any skill may read this; goals are created and edited in chat. `current` is reco
 | id | title | type | target | current | end_date | status |
 |---|---|---|---|---|---|---|
 | g-2026-07-13-01 | Complete the first 7 planned sessions in a row | training_streak | 7 | 7 | 2026-07-26 | completed |
+| g-2026-07-13-02 | Log food every day of week 1 | logging_streak | 7 | 7 | 2026-07-19 | completed |
 | g-2026-07-20-01 | Complete 40 planned runs before race day | workout_count | 40 | 25 | 2026-10-04 | active |
 | g-2026-08-01-01 | Run 100 miles in August | distance_target | 100 | 83.5 | 2026-08-31 | active |
+| g-2026-08-01-02 | Hit macros 20 days in August | macro_adherence_days | 20 | 14 | 2026-08-31 | active |
 ```
 
-- `type`: `workout_count` · `training_streak` · `weight_target` · `distance_target`.
+- `type`: `training_streak` · `logging_streak` · `workout_count` · `macro_adherence_days` · `weight_target` · `distance_target`.
 - `status`: `active` · `completed` (current ≥ target — celebrate once) · `abandoned` (past end_date without completion, or dropped by the athlete). Canonical row format and lifecycle in `reference/tracking.md` (`## Goals`).
 - Reject an `end_date` earlier than the athlete's local today at creation — it is usually a date-inference mistake.
 - Prefer editing a goal in place over abandon-and-recreate (history survives); abandoning requires confirmation per `reference/safety.md`.

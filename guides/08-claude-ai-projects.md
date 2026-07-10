@@ -20,8 +20,8 @@ On claude.ai, create a new Project (call it whatever your coach should be called
 |---|---|---|
 | `CLAUDE.md` | Paste into the Project's **instructions** | The boot sequence, file map, and rules — including the "No shell or filesystem?" block written for exactly this mode |
 | `COACH.md` | Upload to **project knowledge** (or paste after `CLAUDE.md` if it fits) | The persona and operating manual; the boot sequence reads it first |
-| `skills-for-projects.md` (repo root) | Upload to **project knowledge** | All ten skills concatenated into one file, because a Project can't hold a `.claude/skills/` directory tree. Generated from the same skill files Claude Code uses — same procedures, one document |
-| `reference/` — all five files | Upload to **project knowledge** | Every formula, threshold, and decision table; the skills cite these constantly |
+| `skills-for-projects.md` (repo root) | Upload to **project knowledge** | All twelve skills concatenated into one file, because a Project can't hold a `.claude/skills/` directory tree. Generated from the same skill files Claude Code uses — same procedures, one document |
+| `reference/` — all seven files | Upload to **project knowledge** | Every formula, threshold, and decision table; the skills cite these constantly |
 | `templates/` — `plan.schema.json` plus the markdown templates | Upload to **project knowledge** | The plan schema and the worked examples skills render from |
 | `guides/` | Skip, or keep for yourself | Written for humans; the coach doesn't need them to operate |
 | `athlete/` | Nothing to upload on day one | Your data doesn't exist yet — the coach creates it in chat, and you save it back (Step 4) |
@@ -29,7 +29,7 @@ On claude.ai, create a new Project (call it whatever your coach should be called
 Two mechanics worth knowing before you start:
 
 - **Instructions are always read; knowledge is consulted.** The Project's instructions travel with every message, which is why `CLAUDE.md` — the boot sequence and the binding rules — goes there rather than into knowledge. Everything else (skills, references, your athlete files) is material the coach pulls in when a task calls for it, which matches exactly how Claude Code reads those same files off disk.
-- **Document names are load-bearing.** Name every uploaded document by its repo path — `reference/tracking.md`, `athlete/profile.md` — not a prettified title. The skills cite files by path ("the math is in `reference/tracking.md`, `## Weight trend`"), and those citations only resolve if the names match.
+- **Document names are load-bearing.** Name every uploaded document by its repo path — `reference/tracking.md`, `athlete/profile.md` — not a prettified title. The skills cite files by path ("the math is in `reference/formulas.md`, `## Weight trend math`"), and those citations only resolve if the names match.
 
 Start a conversation in the Project and say "set me up." Onboarding runs exactly as it would in a terminal.
 
@@ -70,7 +70,7 @@ A real exchange looks like this:
 
 Three notes that keep the loop light:
 
-- **Only a handful of files change often.** `athlete/log.json`, `athlete/weight-log.csv`, and occasionally `athlete/plan.json` and `athlete/goals.md` do almost all the work. `athlete/profile.md` changes rarely after onboarding; weekly reviews are new documents you add once a week.
+- **Only a handful of files change often.** `athlete/food-log/YYYY-MM.md` (if you log meals) and `athlete/log.json` do most of the work, with `athlete/weight-log.csv` and occasionally `athlete/plan.json`, `athlete/macros.md`, and `athlete/goals.md` behind them. For food days, one save at day's end beats one per meal. `athlete/profile.md` changes rarely after onboarding; weekly reviews are new documents you add once a week.
 - **Plan changes save two files.** `athlete/plan.json` is canonical and `athlete/PLAN.md` is the human view rendered from it — after any plan build or adjustment the coach renders both, and both go back to project knowledge. If they ever disagree, the JSON wins and the coach regenerates the view; never hand-edit `PLAN.md`.
 - **If you forget, say so.** The next session boots from whatever project knowledge holds. If you skipped a save, tell the coach what happened since ("I saved nothing since Thursday — I ran 5 on Friday and weighed 79.2 Saturday") and it reconciles and re-renders the files. The habit is cheaper than the repair, but the repair always works.
 
@@ -81,11 +81,12 @@ Three notes that keep the loop light:
 | Onboarding, plan building, plan adjustment, race prep | Full — pure conversation plus the save-back loop |
 | Strava sync (Path A) | Full, and native — the connector lives in claude.ai settings |
 | Chat logging of activities and weigh-ins (Path D) | Full |
+| Food logging and macro coaching | Full — plain-text meals, and meal *photos* attach natively in the chat; daily totals via the analysis tool |
 | Daily check-in, weekly review, goals | Full — dates from context, numbers via the analysis tool |
 | Dashboard | As an artifact instead of a local file — same design, shareable link |
 | Apple Health export (Path B) | **Not practical.** `export.xml` runs to hundreds of megabytes; upload limits stop it long before parsing does. Use Strava plus chat logging instead |
 | Deployed website (Path C, `deploy-webapp`) | **Needs a terminal.** Do that one step from Claude Code if you want it, or skip it — the artifact dashboard covers most of the value |
-| Scheduled routines (`guides/06-going-further.md`) | No cron. If your claude.ai plan has scheduled tasks, the same etiquette rules apply; otherwise *you* are the scheduler — "good morning" runs the check-in, "how was my week?" runs the review |
+| Scheduled routines (`guides/07-going-further.md`) | No cron. If your claude.ai plan has scheduled tasks, the same etiquette rules apply; otherwise *you* are the scheduler — "good morning" runs the check-in, "how was my week?" runs the review |
 
 ## Where your data lives now
 
@@ -111,6 +112,7 @@ Identical to the terminal version, plus the save habit:
 - **Day 1:** say "set me up." Onboarding runs; at the end, save `athlete/profile.md` (and anything else the coach rendered) back to project knowledge.
 - **Every morning:** say "good morning." Most days the today card changes nothing — nothing to save. If you report a weigh-in or yesterday's run in the same breath, save what the coach renders.
 - **After a run:** "sync my Strava," or just say what you did. Save the updated `athlete/log.json` back.
+- **If you track food:** tell the coach what you ate (photos work), and save the day's `athlete/food-log/` document once, at day's end.
 - **Monday:** "how was my week?" Save the review as a new `athlete/reviews/` document, plus `athlete/log.json` if it changed.
 
 One more browser-specific rhythm: start a fresh conversation every few days rather than growing one forever. Each new chat boots clean from project knowledge — that's the whole design. A conversation is a session; the Project is the coach.

@@ -23,7 +23,7 @@ The today card answers three questions in under thirty seconds of reading: what 
 > Yesterday's easy 5: Strava · 5.2 mi @ 9:22 — on target.
 > You're at 3 of 4 sessions this week with the long run still to come.
 
-The conventions are exact, ported from the web app's hero card. The lead line is "Today's session" when today has a workout, "Up next" with the weekday *and date* when the next session is later, a "your 15-week build starts `<date>`" preview before the plan begins, a countdown in race week, and pure celebration after the race. The headline uses the day's authored `title` verbatim ("Tempo · 5 mi @ threshold"); structured runs get warm-up/workout/cool-down lines, continuous runs get a single target-pace line, and a strength sidecar gets its own callout. Rest days are framed as productive — "Nothing to log — rest is training too" — because a rest day has nothing to fail.
+The conventions are exact, ported from the web app's hero card. The lead line is "Today's session" when today has a workout, "Up next" with the weekday *and date* when the next session is later, a "your 15-week build starts `<date>`" preview before the plan begins, a countdown in race week, and pure celebration after the race. The headline uses the day's authored `title` verbatim ("Tempo · 5 mi @ threshold"); structured runs get warm-up/workout/cool-down lines, continuous runs get a single target-pace line, walking days get a duration line ("Walk · 40 min (brisk)"), and a strength sidecar gets its own callout. Rest days are framed as productive — "Nothing to log — rest is training too" — because a rest day has nothing to fail.
 
 Special states matter more than the happy path. Pre-plan, race-day, and post-race mornings each have explicit branches; the generic "next upcoming day" fallback misframes all three.
 
@@ -34,6 +34,8 @@ When a synced activity matches a planned run, the athlete gets one sentence with
 > Tempo done — 7.1 mi @ 8:38 against an expected 8:41 for the whole session. On target.
 
 Two things make this line trustworthy. First, the grade compares your average against a **blended expected pace** for the entire session — warm-up and cool-down at easy pace, recovery jogs at recovery pace, reps at rep pace — never against the rep pace alone, which would make every interval day read "slower than target" (the tolerance is ±15 s/mi around the blend; the full algorithm is `reference/tracking.md`, `## Run grading`). Second, the grade vocabulary is neutral and three-valued, always: *Faster than target / On target / Slower than target*. Slower renders amber, not red — caution, never failure. That palette decision is deliberate and repo-wide.
+
+Walk days verify more simply. A synced walk covering at least 60% of the planned duration marks the day done, and its one-liner reports duration and distance with no pace grade — walks are graded by showing up, not by speed.
 
 ## Mode 3: the weekly markdown review
 
@@ -48,7 +50,7 @@ The heaviest written mode: a Monday report over the last completed Monday–Sund
 > | Thu 08-06 | Easy · 5 mi | 5 | — | — | Skipped |
 > | Sat 08-08 | Long run · 10 mi | 10 | 10.2 | 9:18 | On target |
 >
-> Weight: −0.4 kg on the smoothed trend this week — steady and sustainable.
+> Nutrition: 5 of 7 days logged, 3 adherent. Weight: −0.4 kg this week, on pace for your target rate.
 > Thursday was the second skipped Thursday this month — want me to move that session to Friday permanently?
 
 Adjustment suggestions appear only when the triggers fire (completion under 60%, repeated same-weekday skips, fatigue-cited skips), max three, each with a reason and a specific action — and at 80% completion or better the review says so and suggests *nothing*. The full procedure is the `weekly-review` skill; the trigger table is `reference/training-rules.md`, `## Plan adjustment rules`.
@@ -61,7 +63,7 @@ Three tabs, straight from the shipped web app:
 
 - **Today** — the hero card: lead line, type badge, headline, segment grid for structured runs, strength callout, and an evidence chip ("Strava · 7.2 mi @ 8:41" with a grade pill) once a run is verified. Below it, a tappable seven-day week strip.
 - **Plan** — a phase timeline (segments sized by weeks per phase, a TODAY marker, the future faded) over per-week accordion cards: focus line, progress bar, one row per day with workout text, verified actuals, and planned miles.
-- **Stats** — the completion ring with stat tiles (runs done, miles logged, miles to go, training streak), the current-fitness card (7- and 28-day windows, four-week sparkline), a cumulative actual-vs-plan line chart, weekly mileage bars with completion fill, and the training-paces table with a one-line purpose per zone.
+- **Stats** — the completion ring (planned Walk sessions count toward it) with stat tiles (runs done, miles logged, miles to go, training streak), the current-fitness card (7- and 28-day windows, four-week sparkline), a cumulative actual-vs-plan line chart, weekly mileage bars with completion fill, and the training-paces table with a one-line purpose per zone.
 
 ### The design system
 
@@ -91,6 +93,7 @@ Every workout type has a color, an icon, and a short label; badges pair the tint
 | Long | green | map | Long |
 | Marathon-Pace | violet | flag | MP |
 | Cross-Train, Lift | teal | dumbbell | Lift |
+| Walk | teal | route | Walk |
 | Rest | faint | moon | Rest |
 | Race | flame | trophy | Race |
 

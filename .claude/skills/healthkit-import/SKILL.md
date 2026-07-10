@@ -1,17 +1,17 @@
 ---
 name: healthkit-import
-description: Parse an Apple Health export into the athlete's health ledger — daily activity totals in health/daily.csv, workouts in health/workouts.csv — then match imported workouts to planned sessions and optionally backfill the weight log. Use when the athlete shares export.zip or export.xml, says "import my Apple Health data", or trains with an Apple Watch without Strava.
+description: Parse an Apple Health export into the athlete's health ledger — daily activity totals in health/daily.csv, workouts in health/workouts.csv — then match imported workouts to planned sessions and unlock wearable-based calorie targets. Use when the athlete shares export.zip or export.xml, says "import my Apple Health data", trains with an Apple Watch without Strava, or when nutrition-setup needs real active-energy data for TDEE.
 ---
 
 # HealthKit import
 
-Apple Health is the richest data source this coach can read: every workout from any app or watch, plus daily activity totals — active energy, steps, distance, weight — that power the daily-insight rotation and the weekly review's activity trend. There is no live API — the athlete exports their data as a file and you parse it. The export is huge (hundreds of MB to several GB of XML), so everything here runs through streaming python; never read `export.xml` into your context.
+Apple Health is the richest data source this coach can read: every workout from any app or watch, plus the daily active-energy numbers that turn calorie targets from population estimates into *measured* ones. There is no live API — the athlete exports their data as a file and you parse it. The export is huge (hundreds of MB to several GB of XML), so everything here runs through streaming python; never read `export.xml` into your context.
 
 ## When to run
 
 - The athlete drops an `export.zip` or `export.xml` in the project, or asks to import Apple Health / Apple Watch data.
 - The athlete trains with an Apple Watch (or logs workouts in any iPhone app) and does not use Strava.
-- The athlete wants their weight history backfilled from the scale and body-mass samples their phone already holds.
+- nutrition-setup wants a wearable-based maintenance estimate and `athlete/health/daily.csv` is missing or has fewer than 7 of the last 28 days filled (`## Maintenance calories (TDEE)` in `reference/formulas.md`).
 - A periodic refresh — roughly monthly, since exports are point-in-time snapshots.
 
 ## Inputs
@@ -160,11 +160,13 @@ Mirror matched run days into `athlete/log.json`: `done[date] = true` and, if no 
 
 ### 7. Optional weight backfill
 
-If the athlete opted in, upsert body-mass days into `athlete/weight-log.csv` (`date,weight_kg,source` with source `healthkit`, upsert by date, never overwrite a same-date manual entry). This feeds the weight-trend math in `reference/tracking.md` (`## Weight trend`).
+If the athlete opted in, upsert body-mass days into `athlete/weight-log.csv` (`date,weight_kg,source` with source `healthkit`, upsert by date, never overwrite a same-date manual entry). This feeds the weight-trend math in `reference/formulas.md` (`## Weight trend math`).
 
-### 8. Report
+### 8. Check the TDEE bridge and report
 
-Print the import digest — compute first, narrate second:
+Count days in the last 28 with a non-blank `active_kcal` in `daily.csv`. Per `## Maintenance calories (TDEE)` in `reference/formulas.md`, 7 or more unlocks the wearable-based maintenance estimate (BMR + mean active kcal) instead of an activity multiplier. Include the count in the digest, and if the athlete's macros in `athlete/macros.md` were set with a multiplier, suggest a nutrition-setup recalculation.
+
+Then print the import digest — compute first, narrate second:
 
 ```
 Imported Apple Health export · 2026-07-06 (window 2026-04-07 → 2026-07-06)
@@ -172,13 +174,15 @@ Imported Apple Health export · 2026-07-06 (window 2026-04-07 → 2026-07-06)
 Daily ledger: 90 days upserted · 84 with active energy · 12 weight entries
 Workouts: 31 imported (24 running, 5 strength, 2 yoga) · 3 skipped as duplicates of Strava rows
 Plan matches: 22 sessions confirmed · 20 runs graded (14 on target, 4 faster, 2 slower)
+
+Wearable TDEE: 26 of the last 28 days have active energy — measured maintenance is available.
 ```
 
 ## Rules
 
 - **Never load `export.xml` whole** — not into memory (use `iterparse` + `root.clear()`) and never into your own context. You read the CSVs you produce, not the XML.
 - **Truthfulness guard**: report counts only after the file writes happened this turn, and only counts you computed programmatically.
-- All matching, grading, fitness, and weight-trend math lives in `reference/tracking.md`. Cite it, do not restate it.
+- All matching, grading, and fitness math lives in `reference/tracking.md`; energy and weight-trend math live in `reference/formulas.md`. Cite them, do not restate them.
 - Storage units are metric (`distance_m`, `distance_km`, `weight_kg`); render to the athlete in their declared units from `athlete/profile.md` (miles = km × 0.621371).
 - Bucket everything by the athlete's local day; pair every weekday you mention with its date.
 - One imported workout satisfies one planned slot, ever. Re-running the import must be idempotent: upserts by date and id, dedupe before insert, completed days untouched.
@@ -188,6 +192,6 @@ Plan matches: 22 sessions confirmed · 20 runs graded (14 on target, 4 faster, 2
 
 The import digest from step 8, in chat. Then suggest 2–3 next actions, for example:
 
-- Run a weekly review — the imported workouts may change last week's story.
+- Recalculate macros with nutrition-setup now that measured maintenance is available.
 - Refresh the dashboard so confirmed sessions and fitness numbers show up.
 - Set a monthly reminder to re-export — or, if they also use Strava, run strava-sync so future runs confirm automatically between exports.

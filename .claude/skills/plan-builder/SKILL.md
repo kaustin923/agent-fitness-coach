@@ -228,4 +228,4 @@ Write to `athlete/profile.md`: the derived pace zones, the goal verdict with its
 
 Present: a one-line summary grounded in observed data ("Built a 12-week half build around your current 22 mi/wk base and 9:05 easy pace"), the goal verdict, the shape of the build (phases, cutback weeks, peak long run, taper), and the week 1 table. Note that the invariant check passed.
 
-Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, or generate the visual dashboard (`dashboard`). Always close with the cadence line: tomorrow morning, say "good morning" and I'll run your check-in; on Monday, ask "how was my week?" for your first review.
+Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, generate the visual dashboard (`dashboard`), or set up fueling targets to match the new volume (`nutrition-setup`). Always close with the cadence line: tomorrow morning, say "good morning" and I'll run your check-in; on Monday, ask "how was my week?" for your first review.

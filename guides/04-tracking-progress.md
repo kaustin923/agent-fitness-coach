@@ -86,23 +86,27 @@ Completion percentages are only motivating when they're true, and there are four
 
 Progress against volume uses the ahead/behind delta, computed **date-to-date**: planned run miles due *by today* (race day excluded) versus miles actually credited by today. Comparing whole-week totals mid-week always reads "behind"; date-to-date is honest on a Wednesday.
 
+### Macro adherence
+
+Nutrition adherence follows the same philosophy with different bands (canonical in [`reference/formulas.md`](../reference/formulas.md), "Macro adherence bands"): a day is adherent when calories land within ±10% of target and protein within ±15% — always computed from servings-scaled totals, always programmatically, counted over the last 30 days. The feedback loop between adherence, weight trend, and macro recalculation is [`05-nutrition-coaching.md`](05-nutrition-coaching.md)'s territory.
+
 ### The weight trend
 
-Weigh-ins land in `athlete/weight-log.csv` from any source — a chat mention, a check-in prompt, a Health import. Single weigh-ins are noise (hydration alone swings a kilogram day to day), so the coach reports a *smoothed trend*, never the raw scale reading; the math is canonical in [`reference/tracking.md`](../reference/tracking.md), "Weight trend". Trend over weeks is signal; any single morning is not. One boundary the coach holds firmly: it tracks the trend and celebrates progress toward a `weight_target` goal, but it does not prescribe calories — diet questions get a referral to a registered dietitian (`reference/safety.md`, "Nutrition is out of scope").
+Weigh-ins land in `athlete/weight-log.csv` from any source — a chat mention, a check-in prompt, a Health import. Single weigh-ins are noise (hydration alone swings a kilogram day to day), so the coach reports a *smoothed trend*, never the raw scale reading; the math is canonical in [`reference/formulas.md`](../reference/formulas.md), "Weight trend math". Trend over weeks is signal; any single morning is not — which is why the trend, never one scale reading, is what drives macro recalculation, always inside the hard floors of `reference/safety.md`.
 
 ### Streaks and the psychology of celebration
 
-Streaks work because they reward showing up, so the mechanics must never punish someone who is, in fact, showing up:
+Two streaks exist, and they are deliberately not the same thing: the **training streak** counts consecutive *planned training days* completed, while the **logging streak** counts consecutive days with at least one food log. Streaks work because they reward showing up, so the mechanics must never punish someone who is, in fact, showing up:
 
-- **What counts.** The training streak counts consecutive *planned training days* completed. Rest and cross-train days neither extend it nor break it; a skipped planned day breaks it. Exact rules: [`reference/tracking.md`](../reference/tracking.md), "Adherence and streaks".
-- **Today gets grace.** An unchecked *today* never breaks the streak — the athlete may train tonight. Only a missed *past* planned day resets it. The streak walks back from today, or from yesterday when today's session isn't done yet, capped at 365.
-- **Celebrate on schedule, not on repeat.** Streak milestones fire at most once per day, with defined milestone ladders — the tables live in [`reference/insight-rules.md`](../reference/insight-rules.md), "Celebrations".
-- **Never send zeros.** A weekly recap of "0 workouts" is a guilt-trip wearing a party hat. Zero-valued lines are dropped; if every stat is zero, the message is not sent at all.
-- **Match the athlete's engagement.** Someone with no training data in a week gets a gentle question, not a lecture about consistency. Skipped workouts get "what happened?" and encouragement — never shame. The full etiquette is in `reference/insight-rules.md`, "Proactive-message etiquette".
+- **What counts.** The training streak counts completed planned days — run, lift, and Walk sessions alike. Rest and cross-train days neither extend it nor break it; a skipped planned day breaks it. The logging streak asks for just one food entry a day. Exact rules: [`reference/tracking.md`](../reference/tracking.md), "Adherence and streaks".
+- **Today gets grace.** An unchecked *today* never breaks the training streak — the athlete may train tonight. Only a missed *past* planned day resets it. The logging streak gets the same courtesy, walking back from today, or from yesterday when today has no entries yet. Both cap at 365.
+- **Celebrate on schedule, not on repeat.** Milestone celebrations belong to the *logging* streak, and — like "macros on point" — fire at most once per day, with defined milestone ladders; the tables live in [`reference/insight-rules.md`](../reference/insight-rules.md), "Celebrations". The training streak is a dashboard and review stat, reported but never thrown a party: one set of ceremonies is a ritual, two is noise.
+- **Never send zeros.** A weekly recap of "0 workouts, 0 calories logged" is a guilt-trip wearing a party hat. Zero-valued lines are dropped; if every stat is zero, the message is not sent at all.
+- **Match the athlete's engagement.** Someone who hasn't logged food in a week gets a gentle on-ramp, not deficit-nagging about targets they aren't tracking; someone with no training data in a week gets a gentle question, not a lecture about consistency. Skipped workouts get "what happened?" and encouragement — never shame. The full etiquette is in `reference/insight-rules.md`, "Proactive-message etiquette".
 
 ## The weekly review loop
 
-Once a week — Monday, over the last completed Monday-through-Sunday — the evidence gets synthesized into a review (`weekly-review` skill, report written to `athlete/reviews/YYYY-Www.md`). The cardinal rule, learned the hard way from language models fudging arithmetic: **compute first, narrate second.** Completion percentage, planned-vs-actual miles, the per-run grade table, weight trend, training streak, and the 4-week trend are all computed programmatically before a single sentence is written, and the narrative wraps around those fixed numbers. Prose never changes a number.
+Once a week — Monday, over the last completed Monday-through-Sunday — the evidence gets synthesized into a review (`weekly-review` skill, report written to `athlete/reviews/YYYY-Www.md`). The cardinal rule, learned the hard way from language models fudging arithmetic: **compute first, narrate second.** Completion percentage, planned-vs-actual miles, the per-run grade table, macro adherence days, weight trend, training streak, and the 4-week trend are all computed programmatically before a single sentence is written, and the narrative wraps around those fixed numbers. Prose never changes a number.
 
 The review is also where plan adjustment triggers fire (`reference/training-rules.md`, "Plan adjustment rules"):
 
@@ -158,9 +162,10 @@ That's the whole system: evidence in, honest grades out, adjustments only when t
 
 | Question | File |
 |---|---|
-| Matching rubric, pace math, grading tolerances, fitness windows, streak and completion rules, weight-trend math | [`reference/tracking.md`](../reference/tracking.md) |
+| Matching rubric, pace math, grading tolerances, fitness windows, streak and completion rules | [`reference/tracking.md`](../reference/tracking.md) |
+| Macro adherence bands, weight-trend math, energy bands | [`reference/formulas.md`](../reference/formulas.md) |
 | Adjustment triggers and constraints, volume guardrails | [`reference/training-rules.md`](../reference/training-rules.md) |
 | Celebration ladders, proactive-message etiquette, insight cooldowns | [`reference/insight-rules.md`](../reference/insight-rules.md) |
 | Overtraining red flags, injury triggers | [`reference/safety.md`](../reference/safety.md) |
 
-And the machinery that runs it: `strava-sync` and `healthkit-import` (ingest + match), `daily-checkin` (verify yesterday, brief today), `weekly-review` (close the week), `dashboard` (see it all at once — [`05-surfacing.md`](05-surfacing.md)).
+And the machinery that runs it: `strava-sync` and `healthkit-import` (ingest + match), `daily-checkin` (verify yesterday, brief today), `weekly-review` (close the week), `dashboard` (see it all at once — [`06-surfacing.md`](06-surfacing.md)).

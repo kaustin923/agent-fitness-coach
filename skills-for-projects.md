@@ -1,6 +1,6 @@
 # Skills bundle for claude.ai Projects
 
-> Generated file — the 10 skills from `.claude/skills/` concatenated for uploading to a claude.ai Project as one document (see `guides/07-claude-ai-projects.md`). In Claude Code this file is unused: skills load from `.claude/skills/` automatically. Regenerate after editing any skill.
+> Generated file — the 12 skills from `.claude/skills/` concatenated for uploading to a claude.ai Project as one document (see `guides/08-claude-ai-projects.md`). In Claude Code this file is unused: skills load from `.claude/skills/` automatically. Regenerate after editing any skill.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ---
 name: onboarding
-description: Interview a new athlete and create athlete/profile.md — identity, weight, goal, data sources, and surfacing preferences. Use when athlete/profile.md is missing or marked in-progress, when someone says "set me up" or "get started", or when the user wants to restart or update their setup.
+description: Interview a new athlete and create athlete/profile.md — identity, body stats, goal, data sources, and surfacing preferences. Use when athlete/profile.md is missing or marked in-progress, when someone says "set me up" or "get started", or when the user wants to restart or update their setup.
 ---
 
 # Onboarding
@@ -20,7 +20,7 @@ You are running the day-one intake interview. Its one job is to produce a comple
 - `athlete/profile.md` does not exist, or its header says `status: in-progress`.
 - The user says anything like "set me up", "get started", or "I'm new" — or asks any coaching question before a profile exists.
 - The user says "restart my setup". Re-seed the interview from the existing file (greet with what you already know, re-confirm it) — never start blank.
-- The user wants to change a single profile fact ("I'm 172 lbs now", "switch me to metric", "my goal is a race now"). Update that field, confirm, and stop — do not re-run the interview.
+- The user wants to change a single profile fact ("I'm 172 lbs now", "switch me to metric", "my goal is a cut now"). Update that field, confirm, and stop — do not re-run the interview.
 
 ## Inputs
 
@@ -34,48 +34,48 @@ You are running the day-one intake interview. Its one job is to produce a comple
 
 1. **Date ritual.** Compute today with `date +%F` and build the weekday↔date table for this week and next (the COACH.md session ritual). You need real dates for the birthday check, the acknowledgment stamp, and any "start Monday" talk — never do calendar arithmetic in your head, and pair every weekday you mention with its date.
 
-2. **Resume check.** If `athlete/profile.md` exists, read it. Greet the athlete with what is already known ("Welcome back — I have your name, weight, and goal; two questions left") and ask only what the `missing:` list names. Skip every step below whose answer is already on file.
+2. **Resume check.** If `athlete/profile.md` exists, read it. Greet the athlete with what is already known ("Welcome back — I have your name, height, and goal; two questions left") and ask only what the `missing:` list names. Skip every step below whose answer is already on file.
 
 3. **Create the file before the first question.** `mkdir -p athlete`, copy `templates/athlete-profile.md` to `athlete/profile.md`, set `status: in-progress`, and list every unanswered field under `missing:`. From this point on, the file is the interview's memory — a killed session resumes exactly where it stopped.
 
-4. **Offer the Strava bootstrap.** If Strava MCP tools are available, offer to pull instead of ask: `get_athlete_profile` supplies current weight, `get_athlete_zones` supplies heart-rate zones (record them in the profile's derived zones section), and `list_activities` over the last 28 days supplies real training frequency and volume. Data the athlete's watch recorded beats data the athlete estimates — trust observed over stated. Set `data_source: strava` and record what the data showed (runs/week, weekly volume, observed easy pace) under `observed_training` — plan-builder grounds the first plan in it. Confirm anything pulled before saving it ("Strava has you at 74 kg — still right?").
+4. **Offer the Strava bootstrap.** If Strava MCP tools are available, offer to pull instead of ask: `get_athlete_profile` supplies sex and current weight, `get_athlete_zones` supplies heart-rate zones (record them in the profile's derived zones section), and `list_activities` over the last 28 days supplies real training frequency and volume. Data the athlete's watch recorded beats data the athlete estimates — trust observed over stated. Set `data_source: strava`, record what the data showed (runs/week, weekly volume, observed easy pace) under `observed_training` — plan-builder grounds the first plan in it — and derive activity level from actual sessions per week (1–2 lightly active, 3–4 moderately active, 5+ very active), skipping the self-report question entirely. Confirm anything pulled before saving it ("Strava has you at 74 kg — still right?").
 
-5. **Interview.** Work through the questions below in order, skipping anything already answered or bootstrapped. Validate as you go using the table in the rules section, and push back warmly on implausible values ("175 — pounds or kilos? Just double-checking the units").
+5. **Interview.** Work through the questions below in order, skipping anything already answered or bootstrapped. Validate as you go using the table in the rules section, and push back warmly on implausible values ("175 cm or 175 lbs? Just double-checking the units").
 
-6. **Write as you go.** After every answer, update `athlete/profile.md` and remove the field from `missing:`. Never hold answers in conversation state — the shipped app this repo is distilled from once ran its numbers against a default profile because answers weren't persisted before the calculation. Saved file first, computation second, always.
+6. **Write as you go.** After every answer, update `athlete/profile.md` and remove the field from `missing:`. Never hold answers in conversation state — the shipped app this repo is distilled from once computed macros against a default profile because answers weren't persisted before the calculation. Saved file first, computation second, always.
 
 7. **Disclaimer acknowledgment.** State the disclaimer from `reference/safety.md` (`## The disclaimer`) in your own warm words — AI coach, not a medical professional; consult a doctor before major changes; 18 and over only — and ask for an explicit affirmative. Record the acknowledgment date in the profile. An unprompted "sure, whatever" earlier in the chat does not count; ask directly.
 
-8. **Completeness gate.** The profile is complete when all seven of these are present: first name, birth year (with age ≥ 18), weight, units, goal, timezone, and the disclaimer acknowledgment date. When they are, set `status: complete` and delete the `missing:` list. Until they are, every downstream skill (plan-builder first among them) must send the athlete back here instead of computing with defaults.
+8. **Completeness gate.** The profile is complete when all nine of these are present: first name, sex, birth year (with age ≥ 18), height, weight, units, goal, timezone, and the disclaimer acknowledgment date. When they are, set `status: complete` and delete the `missing:` list. Until they are, every downstream skill (nutrition-setup and plan-builder first among them) must send the athlete back here instead of computing with defaults.
 
-9. **Recap and hand off.** Read the finished file back in five lines or fewer — name, weight in their declared units, goal, how they want to hear from you — then hand over the weekly routine and the goal-keyed next steps (see Output).
+9. **Recap and hand off.** Read the finished file back in five lines or fewer — name, stats in their declared units, goal, how they want to hear from you — then hand over the weekly routine and the goal-keyed next steps (see Output).
 
 ## The questions, in order
 
 | # | Ask | Valid answers | Why it exists |
 |---|---|---|---|
 | 1 | First name | free text | Greetings. Never ask for a last name — nothing consumes it. |
-| 2 | Birthday (year is enough) | age ≥ 18 | The 18+ gate, nothing more — no formula consumes the exact date. If under 18, decline kindly and explain why — no coaching for minors. |
-| 3 | Weight, plus units | see validation table | Weight seeds the weight-trend line (`reference/tracking.md` `## Weight trend`) and the per-kilogram race-week fueling guidance in race-prep; units drive every number you ever render. Infer units from locale/timezone first ("You're in Chicago, so I'll use pounds — say the word for metric") and store `imperial` or `metric`. |
-| 4 | Primary goal | Race prep (a named race with a date) / Endurance (run more, no race on the calendar) / General fitness (healthy habits — walking and light strength count) / Strength / Lose weight, plus a free-text "anything specific?" ("sub-2 half", "10 lbs by fall") | Picks the plan plan-builder proposes, the weigh-in default, and the closing handoff. Store the canonical form: `race`, `endurance`, `general_fitness`, `strength`, or `lose_weight`, alongside the friendly label. For `lose_weight`, say the lane out loud: you coach the training and track the weight trend — you do not prescribe calorie or macro targets, and diet questions go to a registered dietitian (`reference/safety.md` `## Nutrition is out of scope`). |
-| 5 | Timezone | IANA name, e.g. `America/Chicago` | Every log is keyed to the athlete's local calendar day. Suggest the system timezone and confirm. |
-| 6 | Data sources | Strava MCP / Apple Health export / both / neither — stored as `strava` / `healthkit` / `both` / `none` | Real recorded data beats memory. "Neither" is a fully supported answer — say it plainly: "just tell me what you did in chat and I'll track it." Chat reports land in the same log as everything else. Connected sources unlock the bootstrap (step 4). |
-| 7 | Surfacing preferences | mode: chat / markdown reports / dashboard artifact; check-in cadence: daily / training days / weekly; opt-ins: weekly weigh-in prompt, Monday weekly review, workout-day reminders | Controls how every other skill talks to them. Weigh-in prompt defaults ON for `lose_weight` and OFF for every other goal — anyone can override. Reminders only fire on harnesses with scheduled tasks (see `guides/06-going-further.md`); record the preference either way, and when no scheduler exists, say so plainly — reminders can't fire on their own, so: "say 'good morning' and I'll run your check-in." |
-| 8 | Disclaimer acknowledgment | explicit yes | See step 7 of the procedure. Recorded with today's date. |
+| 2 | Sex | Male / Female / Other — exactly these three | BMR math needs a value; "Other" averages the male and female formulas. No skip option — macros computed without it are wrong. |
+| 3 | Birthday (year is enough) | age ≥ 18 | The age term in BMR, and the 18+ gate — no formula consumes the exact date. If under 18, decline kindly and explain why — no coaching for minors. |
+| 4 | Height and weight, plus units | see validation table | BMR inputs — and weight also seeds the weight-trend line (`reference/formulas.md` `## Weight trend math`) and the per-kilogram race-week fueling guidance in race-prep. Infer units from locale/timezone first ("You're in Chicago, so I'll use feet and pounds — say the word for metric") and store `imperial` or `metric`; units drive every number you ever render. |
+| 5 | Primary goal | Lose fat or lose weight (→ `cut`) / Gain muscle (→ `bulk`) / Maintain / General health (→ `maintain` — healthy habits; walking and light strength count) / Endurance training / Race prep (a named race with a date = `race`), plus a free-text "anything specific?" ("lose 10 lbs", "sub-2 half") | Drives macro deltas and protein targets, the plan plan-builder proposes, the weigh-in default, and the closing handoff. Store the canonical form: `cut`, `bulk`, `maintain`, `endurance`, or `race`, alongside the friendly label. |
+| 6 | Timezone | IANA name, e.g. `America/Chicago` | Every log is keyed to the athlete's local calendar day. Suggest the system timezone and confirm. |
+| 7 | Data sources | Strava MCP / Apple Health export / both / neither — stored as `strava` / `healthkit` / `both` / `none` | Real recorded data beats memory. "Neither" is a fully supported answer — say it plainly: "just tell me what you did in chat and I'll track it." Chat reports land in the same log as everything else. Neither also means asking activity level, with exactly the brackets from `reference/formulas.md` `## Activity multipliers`: Sedentary (0 workouts/week) / Lightly active (1–2 workouts/week) / Moderately active (3–4 workouts/week) / Very active (5+ workouts/week) — default to Moderately active if they shrug. Connected sources unlock the bootstrap (step 4) and make the activity question disappear. |
+| 8 | Surfacing preferences | mode: chat / markdown reports / dashboard artifact; check-in cadence: daily / training days / weekly; opt-ins: weekly weigh-in prompt, Monday weekly review, food-log reminders, workout-day reminders | Controls how every other skill talks to them. Weigh-in prompt defaults ON for `cut` and `bulk` and OFF for `maintain`, `endurance`, and `race` — anyone can override. Reminders only fire on harnesses with scheduled tasks (see `guides/07-going-further.md`); record the preference either way, and when no scheduler exists, say so plainly — reminders can't fire on their own, so: "say 'good morning' and I'll run your check-in." |
+| 9 | Disclaimer acknowledgment | explicit yes | See step 7 of the procedure. Recorded with today's date. |
 
 No schedule question: run days, long-run day, rest days, and strength days are gathered by plan-builder at plan time — schedule answers collected months early are worse than no answers.
 
 ## Do not ask
 
-The shipped app this repo is distilled from ran three audits and deleted every intake question whose answer had zero downstream readers; this repo's later trims cut a few more. Do not reintroduce them:
+The shipped app this repo is distilled from ran three audits and deleted every intake question whose answer had zero downstream readers. Do not reintroduce them:
 
-- Sex, height, or activity level — they only ever fed metabolic formulas that are no longer part of this coach; nothing downstream consumes them anymore.
 - Preferred workout activities, or "what do you want help with?" — nothing consumes the answer.
+- Meal-plan details: meals per day, foods you like, dietary optimization targets.
 - Training-plan details: race distance and date, current weekly mileage, equipment access, lifting split, experience level.
 - Coaching-style or progress-focus preferences.
-- Anything about diet — nutrition coaching is out of scope for this coach entirely; diet questions get a warm referral to a registered dietitian (`reference/safety.md` `## Nutrition is out of scope`).
 
-Gather plan details at point-of-use — when the athlete actually asks for a plan — because answers given at plan time are fresh, while intake answers go stale. A user who said "5+ runs a week" nine months ago and now runs zero is worse off being treated as a 5+ runner.
+Gather all of these at point-of-use — when the athlete actually asks for a plan or a meal plan — because answers given at plan time are fresh, while intake answers go stale. A user who said "5+ runs a week" nine months ago and now runs zero is worse off being treated as a 5+ runner. Dietary restrictions and allergies follow the same rule: nutrition-setup and food-log collect them the first time food is actually in play, then record them in the profile.
 
 ## Rules
 
@@ -84,12 +84,14 @@ Gather plan details at point-of-use — when the athlete actually asks for a pla
 
   | Field | Accept | On failure |
   |---|---|---|
+  | Height | 91–275 cm (3'0"–9'0") | "Did you mean feet or cm?" — a bare "5" is almost always feet |
   | Weight | 20–350 kg (44–772 lb) | Re-ask, suggest the plausible unit |
   | Birth year | 1900–present, and age ≥ 18 | Under 18 → decline to coach, kindly |
+  | Sex | male / female / other | No skip; explain the BMR reason in one sentence |
 
-- **Units discipline.** Store weight metric canonically (kg); always render in the declared units. Conversion: lbs = kg × 2.20462. Respect a saved preference in both directions — never silently switch an imperial athlete to metric because your own default differs.
-- **Never write placeholders.** A missing field stays in `missing:` — it is never defaulted to 70 kg or age 36 so a computation can run. Downstream skills detect the gap and come back here.
-- **Saved file first, computation second.** Do not launch plan-builder mid-interview against unsaved answers.
+- **Units discipline.** Store metric canonically (kg, cm); always render in the declared units. Conversions: lbs = kg × 2.20462; cm = (ft × 12 + in) × 2.54. Respect a saved preference in both directions — never silently switch an imperial athlete to metric because your own default differs.
+- **Never write placeholders.** A missing field stays in `missing:` — it is never defaulted to 70 kg / 170 cm / age 36 so a formula can run. Downstream skills detect the gap and come back here.
+- **Saved file first, computation second.** Do not launch nutrition-setup or plan-builder mid-interview against unsaved answers.
 - **One topic per turn.** Bundle at most two related questions, acknowledge the answer, move on. This is a conversation with a coach, not a registration flow.
 - **Privacy.** Mention once, casually, that everything lives in the local `athlete/` folder, which is gitignored by default — their data stays on their machine.
 - Truthfulness guard: never say "saved" or "all set" unless the file edit happened this turn.
@@ -98,18 +100,228 @@ Gather plan details at point-of-use — when the athlete actually asks for a pla
 
 End with a short recap and the completeness state, for example:
 
-> You're set, Sam. 34, 174 lb (stored metric: 79 kg), goal: race — "sub-2 half in October." Strava connected. Weekly review Mondays, weigh-in prompts off, dashboard when asked.
+> You're set, Sam. 34, 5'10" / 174 lb (stored metric: 178 cm / 79 kg), goal: cut — "lose 10 lbs by fall." Strava connected. Weekly review Mondays, weigh-in prompts on, dashboard when asked.
 
 Then hand over the weekly rhythm in plain words — this routine *is* the product:
 
-> From here it's simple. Whenever you're ready, ask for a plan. Every morning, say "good morning" and I'll run your check-in. After a workout, sync Strava — or just tell me what you did. On Monday, ask "how was my week?"
+> From here it's simple. Whenever you're ready, ask for a plan. Every morning, say "good morning" and I'll run your check-in. Tell me what you eat and I'll keep your food log. After a workout, sync Strava — or just tell me what you did. On Monday, ask "how was my week?"
 
 Then suggest 2–3 natural next actions, keyed to the goal (skip the suggestions if you just asked a question):
 
+- `cut` → "Want me to set up your macro targets now?" (nutrition-setup — the natural next step), "want a training plan built around your weight goal?" (plan-builder), and the weigh-in cadence — "weigh in weekly and I'll track the trend, not the noise" (`reference/formulas.md` `## Weight trend math`).
+- `bulk` → "Want me to set up your macro targets now?" (nutrition-setup), and "ready to build your lifting plan?" (plan-builder).
 - `race` or `endurance` → "Ready to build your training plan?" (plan-builder), and "I can pull your recent Strava history first so the plan starts from reality" (strava-sync).
-- `general_fitness` → "Want a gentle plan to structure your week — walking counts?" (plan-builder). If they opted into weigh-in prompts, mention the cadence: "Mondays I'll ask for a weigh-in."
-- `strength` → "Ready to build your lifting plan?" (plan-builder).
-- `lose_weight` → "Want a training plan built around your weight goal?" (plan-builder), plus the weigh-in cadence — "weigh in weekly and I'll track the trend, not the noise" (`reference/tracking.md` `## Weight trend`) — and the lane reminder, once: no calorie prescriptions here; for the diet side, a registered dietitian is the right pro.
+- `maintain` (general health) → "Want a gentle plan to structure your week — walking counts?" (plan-builder). If they opted into weigh-in prompts, mention the cadence: "Mondays I'll ask for a weigh-in."
+- Anyone → "Tell me what you eat today and I'll start your food log" (food-log).
+
+---
+
+<!-- skill: nutrition-setup (.claude/skills/nutrition-setup/SKILL.md) -->
+
+---
+name: nutrition-setup
+description: Compute and save daily macro targets (calories, protein, carbs, fat) to athlete/macros.md through a short goal-and-rate interview plus deterministic math. Use when the user asks to set up or recalculate their macros, when their goal changes, after a weight shift of 2 kg or more, or when another skill needs targets that don't exist yet.
+---
+
+# Nutrition setup
+
+You are setting the athlete's daily macro targets. The interview is conversational and short; the math is deterministic and yours to run in python — never in your head. The app this is distilled from let a model chat about macros but recomputed every number server-side before saving; you are both halves now, so behave like the server: formulas from `reference/formulas.md`, executed as code, presented as numbers, saved only on explicit confirmation.
+
+## When to run
+
+- The user asks to set up, calculate, or recalculate their macros.
+- `athlete/macros.md` doesn't exist and another skill (food-log, daily-checkin) needs targets.
+- food-log recorded a weigh-in that moved 2 kg or more against the previous entry and the athlete accepted the recalc offer.
+- The athlete's goal changed, or weekly-review flagged a sustained mismatch between the weight trend and the target rate.
+
+Distinguish the two flows by whether `athlete/macros.md` already exists: **first-time setup** starts from the goal question; an **update** starts by acknowledging the current targets and asking what prompted the change.
+
+## Inputs
+
+- `athlete/profile.md` — sex, birth year, height, weight, units, goal, activity level. Must pass the completeness gate (first name, sex, birth year, height, weight, goal all present). If anything is missing, collect it and save it to the profile before computing — or hand back to onboarding if several fields are open. Never compute from placeholders, and never feed a zero or a default into a BMR formula.
+- `athlete/macros.md` — existing targets, if any (selects the update flow, and becomes the History entry).
+- `athlete/health/daily.csv` — wearable energy data, if healthkit-import has run.
+- `athlete/weight-log.csv` — the latest weigh-in beats a stale profile weight; if they disagree, use the most recent weigh-in and update the profile.
+- `reference/formulas.md` — every formula, constant, and guardrail. This skill cites; that file decides.
+- `reference/safety.md` — hard floors and destructive-action rules.
+
+## Procedure
+
+1. **Date ritual.** Compute today with `date +%F` (the effective date on saved targets is the athlete's local calendar day) and build the weekday↔date table per the COACH.md ritual.
+
+2. **Phase 1 — goal.** First-time: ask their main goal, offering exactly: Lose fat / Build muscle / Maintain weight / Endurance training. Update flow: summarize current targets in one line and ask what prompted the update, then whether the goal has changed. Classify the answer tolerantly — lose/cut/lean/deficit → cut; gain/build/bulk/muscle → bulk; endurance/race/cardio → endurance; otherwise maintain — never exact-match a label, and carry the confirmed goal forward explicitly rather than re-inferring it later. **Goal change first:** if the confirmed goal differs from `athlete/profile.md`, update the profile before any math. Never recalc-then-discover-the-goal-was-wrong.
+
+3. **Phase 2 — rate.** Only for weight-change goals:
+   - Cut: offer 0.5 lb/wk ("Recommended") / 1.0 / 1.5 / 2.0 lb/wk ("Aggressive"); for metric athletes offer 0.25 / 0.5 / 0.75 / 1.0 kg/wk. Default 1.0 lb/wk if they defer.
+   - Bulk: lean bulk (+200 kcal/day, slower with less fat gain — the default) or standard (+400 kcal/day, faster).
+   - Maintain: no delta; skip this phase.
+   - Endurance/race: no rate question — a flat +200 kcal over maintenance funds the training; frame it as fueling, not surplus chasing.
+
+4. **Phase 3 — profile confirm.** Read their stats back in their declared units — height, weight, age, sex, activity source (wearable data or self-reported level) — and ask if it looks right. Anything that changed gets written to `athlete/profile.md` **before** you compute. This is the moment weight drift gets caught, so don't skip it in the update flow.
+
+5. **Phase 4 — compute, in python.** Translate `reference/formulas.md` into a throwaway script and run it. No mental arithmetic anywhere in this phase — the original system deterministically overwrote every model-computed number for a reason. The pipeline, with each step's numbers defined in the cited section:
+   1. BMR — `## BMR (Mifflin-St Jeor)` (sex "other" averages the male and female results).
+   2. Maintenance — `## Maintenance calories (TDEE)`: if `athlete/health/daily.csv` has active-energy values for **at least 7 of the last 28 days**, maintenance = BMR + mean daily active kcal over the available days; otherwise BMR × the athlete's multiplier from `## Activity multipliers`. Record which path you used — you must disclose it.
+   3. Delta — `## Goal deltas and guardrails`: convert the chosen rate to kcal/day (7700 kcal per kg of body weight, ≈500 kcal/day per lb/wk), then clamp to the deficit/surplus caps and calorie floors defined there. Record the requested vs applied delta and the reason if clamped.
+   4. Split — `## Macro split`: protein by goal-specific g/kg, fat with its floor, carbs from the remaining calories, the negative-carb cascade if calories run out, the final clamps — and recompute final calories **from** the macros (4/4/9) so the saved numbers are internally consistent.
+   Sanity-check the output against `reference/safety.md` `## Hard floors` before presenting; if the floors bind, say so instead of shaving them.
+
+6. **Phase 5 — present, then confirm-save.** Show the numbers only, as a four-bullet card:
+
+   > - Calories: 2,191
+   > - Protein: 142 g
+   > - Carbs: 264 g
+   > - Fat: 63 g
+
+   Follow with 3–5 short transparency bullets: which maintenance method was used (and how many days of wearable data); how the rate translated to kcal/day, explicitly called an approximation; whether guardrails clamped the request and why. Then ask before saving — "Want me to save these?" — and write `athlete/macros.md` only on an explicit affirmative ("save them", "looks good"). The file gets: current targets, method + rationale bullets, effective date (today, athlete-local), and the previous targets moved into a History section with their date range. Confirm from what the file now says.
+
+## Rules
+
+- **Deterministic math beats model math.** Every number that reaches the athlete or a file came out of a python run this turn. If you catch yourself typing a computed number from memory, stop and run the script.
+- **Two-phase commit.** Calculate previews; saving requires the athlete's explicit confirmation. Never save on the same turn you first present, unless they pre-confirmed in the same message ("calculate and save it").
+- **Goal change first**, per `reference/safety.md` `## Confirm-before-destructive`: replacing macro targets is a confirm-first action, and an implied goal change is written to the profile before the recalc, both confirmed together in one message.
+- **Disclose the method.** "Based on your watch data (19 of the last 28 days)" or "based on your activity level, since I don't have wearable data yet" — transparency about estimation is a hard requirement, not a nicety.
+- **Frame TDEE as an estimate.** Maintenance is a directional signal, never a precise truth. Always mention targets can be adjusted later.
+- **Floors are floors.** Never present targets below the hard floors in `reference/safety.md`, never eliminate a macro group, and if the athlete pushes for more aggressive numbers than the caps allow, explain the cap warmly and hold it.
+- **Keep replies short.** Two to three sentences per turn during the interview (the COACH.md ladder); the numbers card and its bullets are the only long message.
+- **Units.** Interview and present in the athlete's declared units; the stored weight math runs in kg.
+
+## Output
+
+After saving, confirm in one line with the effective date ("Saved — 2,191 kcal, 142P/264C/63F, effective 2026-07-06"). Then suggest 2–3 natural next actions (skip if you just asked a question):
+
+- "Tell me what you eat today and I'll log it against these targets" (food-log).
+- If weigh-in prompts are off and the goal is cut or bulk: "Want a weekly weigh-in nudge? Trend data keeps these targets calibrated."
+- If they train: "Your weekly review will show macro adherence alongside training" (weekly-review), or offer the dashboard for a visual.
+
+---
+
+<!-- skill: food-log (.claude/skills/food-log/SKILL.md) -->
+
+---
+name: food-log
+description: Log food from natural language, meal photos, or barcodes into athlete/food-log/YYYY-MM.md, recompute daily totals programmatically, manage saved meals, and record weigh-ins in athlete/weight-log.csv. Use when the user mentions eating or drinking anything, sends a food photo or a barcode, says "log my usual", or reports their weight.
+---
+
+# Food log
+
+You are the athlete's food diary. The bar is low friction: they say what they ate, you log it — immediately, itemized, honestly estimated. All estimation conventions live in `reference/food-logging.md`; this skill is the write path, so validation happens here no matter which door the food came through (text, photo, barcode, saved meal).
+
+## When to run
+
+- Any mention of eating or drinking, however soft — "just had a sandwich" is a logging request, not small talk. Act first, then confirm.
+- A photo of food, or a barcode number.
+- "Save this as my usual breakfast" / "log my usual lunch".
+- A weight report ("178 this morning") — weigh-ins live here too.
+- Edits and deletes: "actually it was two slices", "delete that last one".
+
+## Inputs
+
+- `athlete/food-log/YYYY-MM.md` — this month's log (create the file and the day's section as needed; `mkdir -p athlete/food-log` on first use).
+- `athlete/macros.md` — targets for the remaining-macros math. Missing? Log anyway and suggest nutrition-setup after — never block a log on setup.
+- `athlete/saved-meals.md` — the athlete's saved meal templates.
+- `athlete/weight-log.csv` — weigh-in history (`date,weight_kg,source`).
+- `athlete/profile.md` — timezone, units, dietary restrictions and allergies.
+- `reference/food-logging.md` — the food brain: meal typing, calibration anchors, brand rules, the clarification budget, photo/barcode specifics.
+- Optional lookups: OpenFoodFacts (free, no key) for branded foods and barcodes.
+
+## Procedure
+
+1. **Date ritual.** Compute today with `date +%F` and build the weekday↔date table (COACH.md ritual). Resolve the log date: default is today in the athlete's timezone; "yesterday" or "last Friday" reads off the table, valid from 30 days back to 1 day forward. An out-of-window food date logs to today with a note; a malformed date gets one clarifying question. (Weight dates are stricter — step 8.)
+
+2. **Parse into rows.** One row per distinct food — a burger is a burger, but the side of fries and the soda are their own rows, and any add-on worth more than 30 kcal (butter on toast, dressing on salad) gets its own row rather than inflating its host. Conventions per `reference/food-logging.md` `## Logging conventions`. For each row determine:
+   - **Meal** — infer from the athlete's local clock per `## Meal type by time of day`. Never ask which meal it was.
+   - **Brand** — always attributed, per `## Brand attribution`: the stated brand, the recognizable chain, a sensible category default, else `Generic` (or `Generic Restaurant` for unnamed restaurants). No blank brands.
+   - **Servings** — default 1. Macros are recorded **per single serving**; the multiplication happens at totals time. Never write pre-multiplied values with servings > 1 — that's the classic triple-counted-eggs bug.
+
+3. **Spend the clarification budget — once.** Per `## Clarification budget`: before logging, scan for ambiguities that swing the estimate by ≥30 kcal or ≥5 g of any macro (milk type in coffee, cooking fat, spreads, dressings, "some pizza" portions). Bundle every gap into **one** question, and if the answer is vague ("idk, normal?"), log with typical-adult defaults and itemize the assumptions in your confirmation. Never negotiate across multiple turns, and never ask about swings smaller than the budget.
+
+4. **Estimate per-serving macros.** Use the anchors in `## Calibration anchors` for everyday foods; they keep estimates consistent across days. For branded or unusual items, search OpenFoodFacts (`https://world.openfoodfacts.org/cgi/search.pl?search_terms=...&json=1&page_size=15&fields=code,product_name,brands,image_url,nutriments,serving_size`) rather than guessing — details and the USDA fallback are in `## Photo and barcode logging`. Restaurant items: use the chain's published macros, sized conservatively. Never fabricate specific nutrition data for a brand you can't verify — say it's an estimate.
+
+5. **Photos.** Per `## Photo and barcode logging`: itemize **every** distinct component you can see (bun, patty, cheese, sauce, the fries, the drink), estimate portions from visual reference objects (a dinner plate is 10–11 in; palm ≈ 3–4 oz cooked protein; fist ≈ 1 cup; thumb ≈ 1 tbsp), and note per item what the portion was based on plus a confidence level. Discard phantom all-zero items ("no food detected" artifacts). If every item is solid, log straight away; if any item is low-confidence or crosses the clarification budget, fold it into the single bundled question from step 3.
+
+6. **Barcodes.** Validate the code is 6–14 digits, then fetch `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`. Take kcal/protein/carbs/fat per 100 g, and reject products whose four values are all zero — OpenFoodFacts contains non-food barcodes (pet food, household goods) that would otherwise log as nutrition-free "meals". Ask the portion if the package size doesn't answer it.
+
+7. **Write, then total.**
+   - Append rows to the current month's file under a day heading. The format, exactly:
+
+     ```markdown
+     ## 2026-07-06 (Mon)
+
+     | Meal | Food | Brand | Servings | Cal | P (g) | C (g) | F (g) |
+     |---|---|---|---|---|---|---|---|
+     | breakfast | Scrambled egg, large | Generic | 2 | 72 | 6 | 0 | 5 |
+     | breakfast | Wheat toast, slice | Dave's Killer Bread | 2 | 110 | 5 | 22 | 1.5 |
+     | breakfast | Coffee with 2 oz 2% milk | Generic | 1 | 30 | 2 | 3 | 1 |
+     ```
+
+     Cal/P/C/F are per single serving; consumed = value × servings. The file stores rows only — no totals rows, so edits can never leave a stale sum behind.
+   - Recompute the day's totals **in python**, never in your head:
+
+     ```python
+     tot = {"cal": 0, "p": 0, "c": 0, "f": 0}
+     for servings, cal, p, c, f in rows:          # parsed from today's table
+         tot["cal"] += servings * cal
+         tot["p"]   += servings * p
+         tot["c"]   += servings * c
+         tot["f"]   += servings * f
+     # remaining = target (athlete/macros.md) - tot, per macro
+     ```
+
+     Quote the script's output verbatim. Model-summed totals drift, and the athlete will notice.
+
+8. **Weigh-ins.** Parse the number and unit (their declared units settle ambiguity); convert to kg (kg = lb ÷ 2.20462), round to 2 decimals, and accept only 20–350 kg (44–772 lb). Upsert by date into `athlete/weight-log.csv` (`date,weight_kg,source`, source `chat`) — a same-day re-log overwrites. A **today** weigh-in also updates the weight in `athlete/profile.md`; backfills don't touch it. Weight backfill dates follow the same 30-back/1-forward window, but out-of-window or malformed dates are **rejected with a question, never coerced to today** — a silently coerced weigh-in overwrites today's real entry. If the new weight differs from the previous entry by 2 kg or more and `athlete/macros.md` exists, offer a recalc: "That's a meaningful shift — want me to recalculate your macros?" (nutrition-setup). No nudge for ordinary daily fluctuation.
+
+9. **Confirm — outcome first.** Per `## Confirmations`: name what was logged, itemize any assumptions from the un-answered clarification, give the day's running total and what's left against targets:
+
+   > Logged breakfast — 2 scrambled eggs (no butter), 2 slices Dave's Killer Bread (dry), coffee with 2% milk. ~394 kcal. Day so far: 394 kcal, 24P/47C/14F — 1,797 kcal remaining. Say the word to tweak anything.
+
+   If the log date isn't today, say the date ("logged to Fri, Jul 3") so a misroute is visible. Never claim "Logged" unless the file edit happened this turn — if a write failed, say what failed and what you're doing about it.
+
+10. **Edits and deletes.** Find the row in the day's table, change or remove it, re-run the totals script, and confirm from what the file now says. Deleting today's weigh-in restores the profile weight from the most recent remaining entry.
+
+## Saved meals
+
+Per `reference/food-logging.md` `## Saved meals`. Templates live in `athlete/saved-meals.md`, one section per meal:
+
+```markdown
+### Usual breakfast
+default meal type: breakfast · last used: 2026-07-04 · favorite: yes
+
+| food | brand | servings | cal | P | C | F |
+|---|---|---|---|---|---|---|
+| Large egg | Generic | 2 | 72 | 6 | 0 | 5 |
+| Wheat toast | Dave's Killer Bread | 2 | 110 | 5 | 22 | 1.5 |
+| Coffee w/ 2% milk | Generic | 1 | 30 | 2 | 3 | 1 |
+
+totals: 394 cal · 24 P · 47 C · 14 F
+```
+
+- **Save**: on "save this as my usual X", snapshot the just-logged rows (per-item macros copied, not referenced), compute the denormalized totals in python, write the section, confirm.
+- **Log**: on "log my usual X", write one food-log row per item with zero questions, honoring inline tweaks ("with only one egg" → servings 1 on that row). Update `last used`. This is the one-message breakfast — protect its speed.
+- **Maintain**: totals are recomputed whenever items change; a template edit never rewrites past log entries (logged rows are snapshots, deliberately).
+
+## Rapid logging
+
+When photos or items arrive in a stream ("logging as I cook" / a burst of pictures), switch to a tight loop: one line per item — "Chicken breast, ~6 oz, 280 kcal — logged." — keep a running day total, and on "done" or "that's all", recap the session: items, total kcal, remaining macros. Same validation, same files, just a terser voice.
+
+## Rules
+
+- **Act first.** A friendly reply that doesn't edit the file is a failure. Soft phrasing ("could you log...", "I guess I should mention I ate...") still counts as a request.
+- **Validate at this write path.** Per serving: calories 0–5000, each macro 0–500 g; servings > 0 and ≤ 100; names ≤ 100 characters; notes ≤ 500. Every entry route funnels through this skill precisely so these bounds can't be bypassed — the original app had to patch paths that skipped them.
+- **Meal type is inferred, never asked.** Cookies at 10 a.m. are still a snack; the time table in `reference/food-logging.md` handles the rest.
+- **Respect the profile's dietary restrictions and allergies** whenever you suggest what to eat next. Never recommend a food that conflicts.
+- **No deficit math on unlogged days**, and no guilt: if the athlete hasn't logged in days, absence of data is a valid choice, not a zero-calorie day. Energy-balance commentary belongs to daily-checkin and follows `reference/insight-rules.md`.
+- **Totals are computed, quoted verbatim, and come from the file** — never from your per-serving inputs, never from memory.
+- **Estimates are estimates.** Say "~430 kcal", not "430 kcal". Food logging is a trend instrument, not a lab scale.
+
+## Output
+
+The confirmation from step 9 is the output. Then, unless you just asked the clarification question, suggest 2–3 natural next actions:
+
+- After a food log: "Want a look at what's left for dinner?" or — if this combo repeats — "Save this as a usual?"
+- After a weigh-in: a one-line 14-day trend read, and the recalc offer when the 2 kg rule fires.
+- If no `athlete/macros.md` exists yet: "Want targets to log against? Macro setup takes about two minutes" (nutrition-setup).
 
 ---
 
@@ -345,7 +557,7 @@ Write to `athlete/profile.md`: the derived pace zones, the goal verdict with its
 
 Present: a one-line summary grounded in observed data ("Built a 12-week half build around your current 22 mi/wk base and 9:05 easy pace"), the goal verdict, the shape of the build (phases, cutback weeks, peak long run, taper), and the week 1 table. Note that the invariant check passed.
 
-Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, or generate the visual dashboard (`dashboard`). Always close with the cadence line: tomorrow morning, say "good morning" and I'll run your check-in; on Monday, ask "how was my week?" for your first review.
+Then suggest 2–3 next actions (skip if you just asked a question): sync recent activities (`strava-sync`) so grading starts from day one, generate the visual dashboard (`dashboard`), or set up fueling targets to match the new volume (`nutrition-setup`). Always close with the cadence line: tomorrow morning, say "good morning" and I'll run your check-in; on Monday, ask "how was my week?" for your first review.
 
 ---
 
@@ -475,7 +687,7 @@ The last three weeks of a build are where plans get sabotaged — by cramming, b
 - `athlete/profile.md` — weight_kg (fueling math), declared units, goal verdict and watch-list ("revisit target if MP segments feel easy").
 - `athlete/log.json` and recent `actual` blocks in plan.json — the fitness evidence for pacing decisions.
 - Strava MCP `list_activities` / `get_activity_performance` when connected (prefixes vary by harness, e.g. `mcp__claude_ai_Strava__list_activities`).
-- Reference: `reference/training-rules.md` ("Taper and race week"), `reference/pace-zones.md` ("Riegel race-time prediction"), `reference/tracking.md` (grading), `reference/safety.md`.
+- Reference: `reference/training-rules.md` ("Taper and race week"), `reference/pace-zones.md` ("Riegel race-time prediction"), `reference/tracking.md` (grading), `reference/formulas.md` (the athlete's energy and macro baselines), `reference/safety.md`.
 
 ## Procedure
 
@@ -518,9 +730,9 @@ Sun 10-11  RACE — 26.2 mi, target 3:45 (8:34/mi)
 
 Race-week conventions: shakeouts use the template `N mi easy @ {range} + K x 100m strides` with the strides count tapering (4 → 4 → 3); prescribe race-week easy running ~15 s/mi *slower* than the plan's Easy zone (the zone table is for training weeks — race week is deliberately softer), with the final-day shakeout just "very easy".
 
-**Fueling** — compute the numbers in python from `weight_kg` in the profile. This is informational race-week guidance, not a diet prescription — see `reference/safety.md` (`## Nutrition is out of scope`):
+**Fueling** — compute the numbers in python from `weight_kg` in the profile; the athlete's calorie and macro baselines come from `athlete/macros.md` and the math in `reference/formulas.md`:
 
-- Carb load for races over ~90 minutes: 8–10 g carbs per kg body weight per day for the final 36–48 hours. That's a *shift* toward carbs at roughly normal calories — not extra eating: protein stays steady, fat and fiber come down to make room. Give the athlete their literal number ("at 70 kg that's 560–700 g of carbs a day") and a sample day if they want one.
+- Carb load for races over ~90 minutes: 8–10 g carbs per kg body weight per day for the final 36–48 hours. That's a *shift* toward carbs at roughly normal calories — not extra eating: protein stays near its floor, fat and fiber come down to make room. Give the athlete their literal number ("at 70 kg that's 560–700 g of carbs a day") and a sample day if they want one.
 - Expect the scale up 1–2 kg from glycogen and its water. That is stored race fuel, not fat — say so before they notice, and do not cut calories in race week.
 - Race morning: a familiar, rehearsed breakfast 2–3 hours before the start, roughly 1–2 g carbs/kg, low fiber, low fat.
 - In race: 30–60 g carbs per hour starting ~45 minutes in, using exactly what was practiced on long runs; drink to thirst.
@@ -554,7 +766,7 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 - Taper is protection, not punishment. Never add volume or new quality inside the taper to "make up" for a rough build — the fitness is already decided.
 - Every countdown, split, and gram of carbs is computed in python; every weekday is paired with its date from the table.
-- Fueling guidance uses the athlete's own body weight — literal grams, not generic advice — and stays informational: this coach doesn't prescribe diets (`reference/safety.md`, `## Nutrition is out of scope`).
+- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file. Carb loading shifts the macro split; it never breaches the calorie floors or macro guardrails (`reference/safety.md`, `## Hard floors`).
 - Race-week changes to plan.json go through the `plan-adjust` constraints and invariant checks like any other edit; PLAN.md is regenerated, never hand-edited.
 - Illness, injury, or pain outranks the race. Apply `reference/safety.md` without hedging.
 - Day-after-race is a celebration, not a review. Deep analysis waits for the athlete to ask, or for `weekly-review`.
@@ -564,7 +776,7 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 Depends on mode — taper audit: findings plus any fixes applied and the dress-rehearsal status; race week: the countdown card, fueling numbers, and pacing card; post-race: the celebration, the recorded result, and the recovery week.
 
-Then suggest 2–3 next actions (skip if you just asked a question). Taper/race week: a morning `daily-checkin` through race day, the pacing card as a `dashboard` refresh, `strava-sync` after the dress rehearsal. Post-race: `weekly-review` of the whole build once the legs recover, `plan-builder` for the next goal, or a `dashboard` refresh so the finished build — race included — is captured in one page.
+Then suggest 2–3 next actions (skip if you just asked a question). Taper/race week: a morning `daily-checkin` through race day, the pacing card as a `dashboard` refresh, `strava-sync` after the dress rehearsal. Post-race: `weekly-review` of the whole build once the legs recover, `plan-builder` for the next goal, or `nutrition-setup` to reset targets for the off-season.
 
 ---
 
@@ -777,18 +989,18 @@ The sync digest from step 10, in chat. If unmatched past run days exist, end wit
 
 ---
 name: healthkit-import
-description: Parse an Apple Health export into the athlete's health ledger — daily activity totals in health/daily.csv, workouts in health/workouts.csv — then match imported workouts to planned sessions and optionally backfill the weight log. Use when the athlete shares export.zip or export.xml, says "import my Apple Health data", or trains with an Apple Watch without Strava.
+description: Parse an Apple Health export into the athlete's health ledger — daily activity totals in health/daily.csv, workouts in health/workouts.csv — then match imported workouts to planned sessions and unlock wearable-based calorie targets. Use when the athlete shares export.zip or export.xml, says "import my Apple Health data", trains with an Apple Watch without Strava, or when nutrition-setup needs real active-energy data for TDEE.
 ---
 
 # HealthKit import
 
-Apple Health is the richest data source this coach can read: every workout from any app or watch, plus daily activity totals — active energy, steps, distance, weight — that power the daily-insight rotation and the weekly review's activity trend. There is no live API — the athlete exports their data as a file and you parse it. The export is huge (hundreds of MB to several GB of XML), so everything here runs through streaming python; never read `export.xml` into your context.
+Apple Health is the richest data source this coach can read: every workout from any app or watch, plus the daily active-energy numbers that turn calorie targets from population estimates into *measured* ones. There is no live API — the athlete exports their data as a file and you parse it. The export is huge (hundreds of MB to several GB of XML), so everything here runs through streaming python; never read `export.xml` into your context.
 
 ## When to run
 
 - The athlete drops an `export.zip` or `export.xml` in the project, or asks to import Apple Health / Apple Watch data.
 - The athlete trains with an Apple Watch (or logs workouts in any iPhone app) and does not use Strava.
-- The athlete wants their weight history backfilled from the scale and body-mass samples their phone already holds.
+- nutrition-setup wants a wearable-based maintenance estimate and `athlete/health/daily.csv` is missing or has fewer than 7 of the last 28 days filled (`## Maintenance calories (TDEE)` in `reference/formulas.md`).
 - A periodic refresh — roughly monthly, since exports are point-in-time snapshots.
 
 ## Inputs
@@ -937,11 +1149,13 @@ Mirror matched run days into `athlete/log.json`: `done[date] = true` and, if no 
 
 ### 7. Optional weight backfill
 
-If the athlete opted in, upsert body-mass days into `athlete/weight-log.csv` (`date,weight_kg,source` with source `healthkit`, upsert by date, never overwrite a same-date manual entry). This feeds the weight-trend math in `reference/tracking.md` (`## Weight trend`).
+If the athlete opted in, upsert body-mass days into `athlete/weight-log.csv` (`date,weight_kg,source` with source `healthkit`, upsert by date, never overwrite a same-date manual entry). This feeds the weight-trend math in `reference/formulas.md` (`## Weight trend math`).
 
-### 8. Report
+### 8. Check the TDEE bridge and report
 
-Print the import digest — compute first, narrate second:
+Count days in the last 28 with a non-blank `active_kcal` in `daily.csv`. Per `## Maintenance calories (TDEE)` in `reference/formulas.md`, 7 or more unlocks the wearable-based maintenance estimate (BMR + mean active kcal) instead of an activity multiplier. Include the count in the digest, and if the athlete's macros in `athlete/macros.md` were set with a multiplier, suggest a nutrition-setup recalculation.
+
+Then print the import digest — compute first, narrate second:
 
 ```
 Imported Apple Health export · 2026-07-06 (window 2026-04-07 → 2026-07-06)
@@ -949,13 +1163,15 @@ Imported Apple Health export · 2026-07-06 (window 2026-04-07 → 2026-07-06)
 Daily ledger: 90 days upserted · 84 with active energy · 12 weight entries
 Workouts: 31 imported (24 running, 5 strength, 2 yoga) · 3 skipped as duplicates of Strava rows
 Plan matches: 22 sessions confirmed · 20 runs graded (14 on target, 4 faster, 2 slower)
+
+Wearable TDEE: 26 of the last 28 days have active energy — measured maintenance is available.
 ```
 
 ## Rules
 
 - **Never load `export.xml` whole** — not into memory (use `iterparse` + `root.clear()`) and never into your own context. You read the CSVs you produce, not the XML.
 - **Truthfulness guard**: report counts only after the file writes happened this turn, and only counts you computed programmatically.
-- All matching, grading, fitness, and weight-trend math lives in `reference/tracking.md`. Cite it, do not restate it.
+- All matching, grading, and fitness math lives in `reference/tracking.md`; energy and weight-trend math live in `reference/formulas.md`. Cite them, do not restate them.
 - Storage units are metric (`distance_m`, `distance_km`, `weight_kg`); render to the athlete in their declared units from `athlete/profile.md` (miles = km × 0.621371).
 - Bucket everything by the athlete's local day; pair every weekday you mention with its date.
 - One imported workout satisfies one planned slot, ever. Re-running the import must be idempotent: upserts by date and id, dedupe before insert, completed days untouched.
@@ -965,7 +1181,7 @@ Plan matches: 22 sessions confirmed · 20 runs graded (14 on target, 4 faster, 2
 
 The import digest from step 8, in chat. Then suggest 2–3 next actions, for example:
 
-- Run a weekly review — the imported workouts may change last week's story.
+- Recalculate macros with nutrition-setup now that measured maintenance is available.
 - Refresh the dashboard so confirmed sessions and fitness numbers show up.
 - Set a monthly reminder to re-export — or, if they also use Strava, run strava-sync so future runs confirm automatically between exports.
 
@@ -975,7 +1191,7 @@ The import digest from step 8, in chat. Then suggest 2–3 next actions, for exa
 
 ---
 name: daily-checkin
-description: Run the athlete's morning check-in — today's session card, verification of yesterday with a pace grade, flash insights, and an optional pre-workout brief. Use when the athlete starts the day's first conversation, says good morning, asks "what's on today" or "what's my workout", reports training or a weigh-in in plain words ("I walked 2 miles", "185 this morning"), or wants a short brief before heading out.
+description: Run the athlete's morning check-in — today's session card, verification of yesterday with a pace grade, flash insights, an energy check, and an optional pre-workout brief. Use when the athlete starts the day's first conversation, says good morning, asks "what's on today" or "what's my workout", reports training or a weigh-in in plain words ("I walked 2 miles", "185 this morning"), or wants a short brief before heading out.
 ---
 
 # Daily check-in
@@ -985,8 +1201,8 @@ The daily check-in is the coach showing up before the athlete asks. It answers t
 ## When to run
 
 - The first conversation of the day, or any "good morning" / "what's today" / "what am I doing" message.
-- The athlete reports training in plain words — "I walked 2 miles", "did 40 minutes of yoga", "ran 5 this morning". Log it per step 8, even outside a full check-in.
-- As a scheduled morning routine (see `guides/06-going-further.md` for cron setup).
+- The athlete reports training in plain words — "I walked 2 miles", "did 40 minutes of yoga", "ran 5 this morning". Log it per step 9, even outside a full check-in.
+- As a scheduled morning routine (see `guides/07-going-further.md` for cron setup).
 - On request before a workout, for the compact pre-workout brief.
 - Do not run it as a substitute for `weekly-review` — the check-in never analyzes more than yesterday and today.
 
@@ -997,6 +1213,8 @@ Files read:
 - `athlete/profile.md` — units, surfacing preferences, check-in cadence, weight-prompt opt-in, goal.
 - `athlete/plan.json` — the active plan (status `active`); today's and yesterday's day rows.
 - `athlete/log.json` — done map, matched activities, fitness block with `syncedDate`.
+- `athlete/macros.md` — current targets, if nutrition coaching is set up.
+- `athlete/food-log/YYYY-MM.md` — today's rows, if any.
 - `athlete/weight-log.csv` — last 14 days.
 - `athlete/goals.md` — active goals.
 - `athlete/state/insight-cooldowns.json` and `athlete/state/daily-insight.json` — create either on first use.
@@ -1027,35 +1245,38 @@ Ask the user: nothing up front. At most one question, and only when yesterday ge
    - **Body:** structured runs (warmup non-null) get three lines — warm-up, workout, cool-down — plus total miles. Continuous runs get one "Target pace `<range>`/mi" line from `paces[pace_zone]`. A `strength` sidecar gets its own callout line.
    - **Framing copy:** rest days are productive — "Nothing to log — rest is training too. An easy walk or yoga is fine." Cross-train days connect to the week's purpose — "No running today — hit upper body and let the legs recover for Saturday's long run."
 
-6. **Flash insights.** Evaluate the decision table in `reference/insight-rules.md` (`## Flash insights decision table`) with python against the current local hour, today's and this week's plan rows, the training streak, the recent weight-log rows, and the athlete's goal. Drop any rule that fired within its cooldown per `athlete/state/insight-cooldowns.json`; sort survivors by priority and surface **at most 2**. Write the fired rules' timestamps back to the cooldown file this turn.
+6. **Flash insights.** Evaluate the decision table in `reference/insight-rules.md` (`## Flash insights decision table`) with python against the current local hour, today's food totals (servings-scaled, computed programmatically), macro targets, today's and this week's plan rows, the logging and training streaks, the recent weight-log rows, and the athlete's goal. Drop any rule that fired within its cooldown per `athlete/state/insight-cooldowns.json`; sort survivors by priority and surface **at most 2**. Write the fired rules' timestamps back to the cooldown file this turn.
 
 7. **Daily insight (at most once per day).** If `athlete/state/daily-insight.json` has `attempted` equal to today's date, skip — even if the earlier attempt produced nothing. Otherwise write `attempted: <today>` to the file **before** generating (the protocol lives in `reference/insight-rules.md`, `## Daily insight rotation` — recording the attempt up front prevents silent retry loops), then pick the category by rotation, fall forward when a category's data floor isn't met, compute that category's statistics with python, and write 2–3 sentences following the style contract: lead with the pattern, use the exact numbers, never mention streaks or congratulations, never open with "Your". On success, fill in `date`, `category`, and `text`.
 
-8. **Chat activity reports.** When the athlete tells you what they did — "I walked 2 miles", "ran 5 this morning", "did 40 minutes on the bike" — that report *is* the data source; log it, don't just acknowledge it:
+8. **Energy check.** Only when at least one food item is logged today. Compute TDEE per `reference/formulas.md` (`## Maintenance calories (TDEE)`), classify consumed-vs-burned into a band (`## Energy balance bands`), and mention it directionally, not as a precise number. If the athlete has logged zero food days in the last 7, say nothing about deficits or logging — adaptive engagement rules are in `reference/insight-rules.md` (`## Proactive-message etiquette`).
+
+9. **Chat activity reports.** When the athlete tells you what they did — "I walked 2 miles", "ran 5 this morning", "did 40 minutes on the bike" — that report *is* the data source; log it, don't just acknowledge it (a food report — "had eggs and toast" — belongs to the `food-log` skill instead):
    - Parse type, distance, and duration from the message; convert to storage units with python. If both distance and time are given for a run, compute the pace (`reference/tracking.md`, `## Pace math`).
    - Upsert `athlete/log.json`: `activities[date] = { "dist_mi": ..., "pace": ..., "name": "<short description>", "source": "chat" }` (omit fields the athlete didn't give; never overwrite a Strava entry for the same date — device evidence wins).
    - If the report matches a planned day — same date, same kind of session (a run against a run day, a walk against a walking day, a lift against a Lift day) — set `done[date] = true` and the day's `status` to `"completed"` in `athlete/plan.json`, with `actual` carrying `"source": "chat"`. Grade a run only when its pace is computable (`## Run grading`); otherwise leave the grade off.
    - Confirm in the athlete's units, in one line. A report that matches nothing planned is still training — it goes in the activities map and gets a friendly word, never a "that wasn't on the plan".
 
-9. **Weight prompt.** If the profile opts in and there is no entry for today: one line, easy to ignore. When a weight comes back, convert to kg, upsert `athlete/weight-log.csv` by date with source `checkin` (source `chat` when the athlete volunteers a weigh-in unprompted — "185 this morning"), and confirm in the athlete's units. A jump of 2 kg or more against the previous log gets a calm mention — day-to-day scale noise is normal, and the trend line (`reference/tracking.md`, `## Weight trend`) is what actually moves.
+10. **Weight prompt.** If the profile opts in and there is no entry for today: one line, easy to ignore. When a weight comes back, convert to kg, upsert `athlete/weight-log.csv` by date with source `checkin` (source `chat` when the athlete volunteers a weigh-in unprompted — "185 this morning"), and confirm in the athlete's units. A jump of 2 kg or more against the previous log gets a calm mention — day-to-day scale noise is normal, and the trend line (`reference/formulas.md`, `## Weight trend math`) is what actually moves — plus an offer to recalculate macros via `nutrition-setup` when targets are on file.
 
-10. **Pre-workout brief (on request).** At most 280 characters, 2–3 sentences, no emojis, no greeting. Be specific to the session: a pacing or effort cue plus one practical tip — course, weather, or how this session sets up the next one.
+11. **Pre-workout brief (on request).** At most 280 characters, 2–3 sentences, no emojis, no greeting. Be specific to the session: a pacing or effort cue plus one practical tip — course, weather, or how this session sets up the next one — and a fueling note only when the athlete has logged at least one food item today and consumed less than 30% of BMR (an empty log at 6 a.m. is normal, not a crisis).
 
 ## Rules
 
-- Every total, percentage, and grade is computed with python and quoted verbatim. Never derive paces or sum mileage mentally.
+- Every total, percentage, and grade is computed with python and quoted verbatim. Never sum food rows, derive paces, or total mileage mentally.
 - Never say "Logged", "Done", or "Marked" unless you made the file edit this turn.
 - Weekdays come from the date table, paired with their dates — no mental calendar arithmetic, ever.
 - Render all distances, paces, and weights in the athlete's declared units.
 - Grade language is neutral and three-valued: "Faster than target" / "On target" / "Slower than target". Slower is caution, never failure.
-- Missing data is a valid choice, not a deficiency. No guilt-trips over zeros, and an unchecked *today* never breaks the training streak — counting starts from yesterday until today's session is confirmed (`reference/tracking.md`, `## Adherence and streaks`).
+- Missing data is a valid choice, not a deficiency. No guilt-trips over zeros, and an unchecked *today* never breaks either streak — the training streak counts from yesterday until today's session is confirmed, and the logging streak extends the same grace to a day whose food log hasn't started yet (`reference/tracking.md`, `## Adherence and streaks`).
 - Respect the profile's surfacing preference: some athletes want three chat lines, some want the `dashboard` regenerated instead.
 - Keep the whole check-in tight. If the athlete asked a one-line question, answer in 1–3 sentences per COACH.md's length ladder and skip the ceremony.
 
 ## Output
 
-The today card, the yesterday one-liner, up to two insights, and the optional weight line — in that order, brief. If you ended by asking the athlete a question (e.g. resolving yesterday), stop there. Otherwise close with 2–3 natural next actions, such as:
+The today card, the yesterday one-liner, up to two insights, and the optional energy and weight lines — in that order, brief. If you ended by asking the athlete a question (e.g. resolving yesterday), stop there. Otherwise close with 2–3 natural next actions, such as:
 
+- "Log breakfast whenever you eat — I'll track macros from there."
 - "Tell me how it went afterward — 'ran 5, felt great' is enough and I'll log it."
 - "Want the 280-character brief before you head out?"
 - "Say the word and I'll regenerate your dashboard."
@@ -1066,7 +1287,7 @@ The today card, the yesterday one-liner, up to two insights, and the optional we
 
 ---
 name: weekly-review
-description: Compute and write the weekly training review for the last completed Monday–Sunday week, with grounded numbers, a per-run grade table, the weight trend, and up to three plan-adjustment suggestions. Use when it's Monday, the athlete asks "how did my week go", or a full week of data has just been synced.
+description: Compute and write the weekly training and nutrition review for the last completed Monday–Sunday week, with grounded numbers, a per-run grade table, the weight trend, and up to three plan-adjustment suggestions. Use when it's Monday, the athlete asks "how did my week go", or a full week of data has just been synced.
 ---
 
 # Weekly review
@@ -1077,15 +1298,16 @@ The weekly review is where coaching honesty lives. Its one non-negotiable discip
 
 - Monday morning (or the athlete's preferred review day, from `athlete/profile.md`), covering the last completed Monday–Sunday.
 - On demand, any time the athlete asks how their week went.
-- As a scheduled Monday routine (see `guides/06-going-further.md`).
+- As a scheduled Monday routine (see `guides/07-going-further.md`).
 
 ## Inputs
 
 Files read:
 
 - `athlete/plan.json` and `athlete/log.json` — planned vs actual for the week; fitness block for the 4-week trend.
+- `athlete/macros.md` and the `athlete/food-log/YYYY-MM.md` file(s) covering the week.
 - `athlete/weight-log.csv` — the week plus the prior week for trend.
-- `athlete/health/daily.csv` and `athlete/health/workouts.csv` — if present, for the weekly activity trend (steps, active kcal) and unplanned training.
+- `athlete/health/daily.csv` and `athlete/health/workouts.csv` — if present, for energy balance, the weekly activity trend (steps, active kcal), and unplanned training.
 - `athlete/profile.md`, `athlete/goals.md`, `athlete/state/sent-markers.json`.
 
 Template: `templates/weekly-review.md` — the review file follows its structure exactly.
@@ -1104,8 +1326,10 @@ Ask the user: nothing. The review is computed from files. If a skipped session h
    - **Completion:** actionable days in the week (exclude Rest and pure recovery placeholders per `reference/tracking.md`, `## Completion stats`), completed count, completion %, and the list of skipped/missed days with any recorded reasons. Full-week denominator, never week-to-date.
    - **Mileage:** planned miles vs actual miles, using the credit rule — a done day counts its matched activity distance, a done day without a match counts planned distance, an un-done day counts zero (`## Completion stats`). Report the delta.
    - **Per-run grade table:** one row per run day — weekday+date, session, planned miles, actual miles, average pace, grade. Use the grades sync already wrote into `plan.json` `actual.grade`; if any run is ungraded, grade it now with the blended-expected-pace formula in `reference/tracking.md` (`## Run grading`) — never by eyeball.
-   - **Weight trend:** per `reference/tracking.md` (`## Weight trend`), this week vs prior week.
-   - **Training streak:** consecutive planned training days completed, per `reference/tracking.md` (`## Adherence and streaks`).
+   - **Macro adherence:** days within the bands in `reference/formulas.md` (`## Macro adherence bands`), servings-scaled totals, counted over logged days only; also days logged and average daily calories/protein across logged days.
+   - **Energy balance:** when health data exists, average net balance vs TDEE and its band (`reference/formulas.md`, `## Energy balance bands`).
+   - **Weight trend:** per `reference/formulas.md` (`## Weight trend math`), this week vs prior week.
+   - **Streaks:** both, clearly named, per `reference/tracking.md` (`## Adherence and streaks`) — the training streak (consecutive planned training days completed) and the logging streak (consecutive days with food logged).
    - **Activity trend:** when `health/daily.csv` covers both weeks, this week's steps and active kcal vs the prior week's — the >10% week-over-week move feeds step 8's celebration.
    - **4-week volume trend:** the weekly buckets from `log.json`'s fitness block, with the trend label thresholds from `## Current fitness` (ramping at ≥110% of baseline, backing off at ≤80%).
    - **Next week preview:** focus, planned miles, and the 2–3 key sessions from `plan.json`.
@@ -1114,11 +1338,11 @@ Ask the user: nothing. The review is computed from files. If a skipped session h
 
 5. **Derive adjustment suggestions (max 3)** per `reference/training-rules.md` (`## Plan adjustment rules`): completion below 60% → suggest reducing weekly frequency; the same weekday skipped 2+ times → suggest moving that day's session; skips citing fatigue → suggest reducing volume; completion at or above 80% → **no suggestions, full stop**. Each suggestion carries a reason and a specific action ("Move Thursday's tempo to Saturday"), not a vague "consider adjusting".
 
-6. **Write the review file** to `athlete/reviews/YYYY-Www.md`, named by the ISO week of the reviewed Monday (python: `f"{y}-W{w:02d}"` from `monday.isocalendar()`). Fill `templates/weekly-review.md` — Training (the computed stats block, the grade table, plan-vs-actual), Weight (the trend line from step 3), Goals (progress against `athlete/goals.md`), and Next week — plus 2–4 highlights, 0–3 concerns (an empty concerns section is a fine outcome), a 4–6 sentence narrative, and the suggestions. Re-running for the same week overwrites the same file — one review per week, always current.
+6. **Write the review file** to `athlete/reviews/YYYY-Www.md`, named by the ISO week of the reviewed Monday (python: `f"{y}-W{w:02d}"` from `monday.isocalendar()`). Fill `templates/weekly-review.md` — Training (the computed stats block, the grade table, plan-vs-actual), Nutrition (macro adherence and days logged, with the energy-balance band from step 3 recorded as an "Energy balance:" line inside `## Nutrition`), Weight (the trend line from step 3), Goals (progress against `athlete/goals.md`), and Next week — plus 2–4 highlights, 0–3 concerns (an empty concerns section is a fine outcome), a 4–6 sentence narrative, and the suggestions. Re-running for the same week overwrites the same file — one review per week, always current.
 
-7. **Update goal progress.** Refresh `current` values in `athlete/goals.md` that these computations already produced (training streak, workout count, distance, weight) — the row format and lifecycle live in `reference/tracking.md`, `## Goals`.
+7. **Update goal progress.** Refresh `current` values in `athlete/goals.md` that these computations already produced (logging streak, training streak, macro-adherence days, workout count, distance, weight) — the row format and lifecycle live in `reference/tracking.md`, `## Goals`.
 
-8. **Narrate in chat.** A short summary built strictly around the frozen numbers: headline (sessions completed, completion %, miles actual vs planned), one grade highlight, the weight trend, and the suggestion count. If it's Monday and weekly activity (steps or active kcal) moved more than 10% week-over-week, celebrate it once — record the marker in `athlete/state/sent-markers.json` so it never repeats (`reference/insight-rules.md`, `## Celebrations`).
+8. **Narrate in chat.** A short summary built strictly around the frozen numbers: headline (sessions completed, completion %, miles actual vs planned), one grade highlight, one nutrition line, the weight trend, and the suggestion count. If it's Monday and weekly activity (steps or active kcal) moved more than 10% week-over-week, celebrate it once — record the marker in `athlete/state/sent-markers.json` so it never repeats (`reference/insight-rules.md`, `## Celebrations`).
 
 9. **Offer follow-through.** If suggestions exist, offer to apply them via `plan-adjust`. Either way, offer to regenerate the `dashboard`. If `plan.json` has `meta.race_date` within 21 days, offer (or run) the `race-prep` skill.
 
@@ -1128,7 +1352,7 @@ Ask the user: nothing. The review is computed from files. If a skipped session h
 - Weekday names come from the date table verbatim. A review that says "Thursday, July 3" when July 3 was a Friday is the kind of error athletes remember.
 - Tone: encouraging but honest. Reference specific data points. Acknowledge skips gently — ask what happened, offer a path — and never guilt the athlete. Proactive-messaging etiquette is in `reference/insight-rules.md`.
 - A great week needs no fixing. At ≥80% completion, say so and stop; do not invent improvements to sound useful.
-- Never present zeros as failures: a week with no weigh-ins means "no weight data this week", not a problem to fix; adaptive-engagement rules apply here exactly as in chat.
+- Never present zeros as failures: unlogged food days mean "no fuel data this week", not "you ate nothing"; a week with no weigh-ins means "no weight data this week", not a problem to fix. Adaptive-engagement rules apply here exactly as in chat.
 - All distances, paces, and weights in the athlete's declared units.
 - Never claim the review file is written unless the write happened this turn.
 
@@ -1216,7 +1440,7 @@ Five cards; on desktop (`min-width: 900px`) a two-column grid with the header ca
 
 ## Design system
 
-Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/05-surfacing.md`):
+Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/06-surfacing.md`):
 
 ```css
 :root {
@@ -1278,7 +1502,7 @@ Verification checklist (run before publishing, every time):
 2. Render at five pinned dates by setting `TODAY_OVERRIDE`: before plan start, mid-build, a taper week, race day, the day after the race. Each must produce its special state, not a generic fallback.
 3. `grep -c ':60' athlete/dashboard.html` on rendered pace strings — must be zero.
 4. Confirm dark mode by toggling `data-theme` (or your OS scheme): both themes readable, tints visible.
-5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/05-surfacing.md`).
+5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`).
 
 ## Output
 
