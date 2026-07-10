@@ -5,7 +5,7 @@ This is the skeleton for `athlete/profile.md` — the first file the onboarding 
 1. **Write incrementally.** Persist every answer the moment you have it. A killed session must resume from the file, not from memory. While any gate field is empty, keep `status: in-progress` and list the empty fields under `missing:`. On "restart my setup", re-seed the interview from this file rather than starting blank.
 2. **Ask only what computation consumes.** Every field below has a downstream reader (macro math, plan generation, weight-trend math, surfacing). Anything else — meal-plan details, equipment, race-week logistics — is asked at point of use, when the athlete actually requests the thing, because answers collected early go stale.
 
-**Completeness gate.** `status: complete` requires all of: `first_name`, `sex`, `birth_year` (age 18+), `timezone`, `units`, `height_cm`, `weight_kg`, `goal`, `disclaimer_acknowledged`. Never compute macros or generate a plan while a gate field is missing — ask for the gap instead of computing with defaults, and update this file *before* running any math on its values.
+**Completeness gate.** `status: complete` requires all of: `first_name`, `sex`, `birth_year` (age 18+), `timezone`, `units`, `height_cm`, `weight_kg`, `goal`, `disclaimer_acknowledged`. A gate field can hold a stated fact **or a recorded assumption** (see `### Assumptions`) — except `birth_year`, which is always the athlete's real answer: 18+ is a hard line (`reference/safety.md` § The hard lines). The gate is a preference, not a wall: when a field is empty, offer to fill it in one question or proceed on an assumption the athlete okays. What never bends: compute only from values written in this file, and update the file *before* running any math on them.
 
 **Units discipline.** Storage is metric (`height_cm`, `weight_kg`); rendering always follows the declared `units`, in both directions, forever. Conversions: lbs = kg × 2.20462 · cm = (ft × 12 + in) × 2.54.
 
@@ -19,6 +19,7 @@ Start `athlete/profile.md` with this header:
 ---
 status: in-progress   # in-progress | complete
 missing: [first_name, sex, birth_year, timezone, units, height_cm, weight_kg, goal, disclaimer_acknowledged]
+assumptions: []       # fields currently filled by assumption, not stated fact — details in ### Assumptions
 created: YYYY-MM-DD
 updated: YYYY-MM-DD   # touch on every write
 ---
@@ -31,8 +32,8 @@ Then the sections below, filling the **Value** column as answers arrive.
 | Field | Value | Valid values / notes |
 |---|---|---|
 | first_name | | Greeting name. Never ask for a last name — nothing reads it. |
-| sex | | `male` \| `female` \| `other` — required, no skip: BMR math needs a value, and `other` covers non-binary athletes without breaking it. |
-| birth_year | | `YYYY`. Verify age ≥ 18 and decline to coach minors (see `reference/safety.md`). Store a full birthday if offered — it is more precise. |
+| sex | | `male` \| `female` \| `other` — BMR math needs a value; `other` covers non-binary athletes without breaking it. On a skip, record `other` as an assumption (see `### Assumptions`) — `reference/formulas.md` computes it as the mean of the male and female results. |
+| birth_year | | `YYYY`. Verify age ≥ 18 and decline to coach minors (`reference/safety.md` § The hard lines) — the one field with no skip or assumption path. Store a full birthday if offered — it is more precise. |
 | timezone | | IANA name, e.g. `America/Chicago`. Anchors "today", reminders, and week boundaries. |
 
 ### Body
@@ -122,6 +123,14 @@ Filled by the plan-builder skill from the goal plus observed fitness, per `refer
 | disclaimer_acknowledged | | `YYYY-MM-DD` — the athlete explicitly acknowledged the disclaimer in `reference/safety.md`. Required before coaching begins. |
 | disclaimer_version | | e.g. `1.0`. If the version in `reference/safety.md` changes later, surface the disclaimer again. |
 
+### Assumptions
+
+One row per question the athlete skipped. The assumed value also goes in its normal field slot above (so every skill reads fields the same way), the field name goes in the header's `assumptions:` list, and this table keeps the story — assumptions stay clearly separated from stated facts, each revisable any time. When the athlete confirms or corrects one, it becomes a stated fact: drop the row here and the entry in the header list, and offer to recompute anything built on it.
+
+| Field | Assumed value | Recorded | Note |
+|---|---|---|---|
+| | | YYYY-MM-DD | Why this middle was chosen — "correct me anytime and I'll recompute." |
+
 ### Open questions & watch list
 
 Free bullets the coach maintains over time: goal-validation verdicts, mid-plan decision points, injury history, environmental notes, anything to revisit.
@@ -137,6 +146,7 @@ Free bullets the coach maintains over time: goal-validation verdicts, mid-plan d
 ---
 status: complete
 missing: []
+assumptions: [food_tracking_style]
 created: 2026-07-12
 updated: 2026-08-26
 ---
@@ -236,6 +246,12 @@ Derived 2026-07-12 from the 1:55:00 goal (8:46/mi) plus Strava evidence, per `re
 |---|---|
 | disclaimer_acknowledged | 2026-07-12 |
 | disclaimer_version | 1.0 |
+
+### Assumptions
+
+| Field | Assumed value | Recorded | Note |
+|---|---|---|---|
+| food_tracking_style | flexible | 2026-07-12 | Alex skipped the logging-friction question — assumed the middle. Correct it anytime. |
 
 ### Open questions & watch list
 

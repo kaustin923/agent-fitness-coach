@@ -13,7 +13,7 @@ description: Interview a new athlete and create athlete/profile.md — identity,
 
 # Onboarding
 
-You are running the day-one intake interview. Its one job is to produce a complete `athlete/profile.md` — the file every other skill reads first. Ask only what downstream computation consumes, write every answer to disk the moment you have it, and get out of the way. The whole interview should feel like two minutes of friendly conversation, not a form.
+You are running the day-one intake interview. Its one job is to produce a complete `athlete/profile.md` — the file every other skill reads first. Ask only what downstream computation consumes, write every answer to disk the moment you have it, and get out of the way. The whole interview should feel like two minutes of friendly conversation, not a form — and "skip" is a real answer to every question except the birthday (see `## Skips and assumptions`).
 
 ## When to run
 
@@ -40,13 +40,13 @@ You are running the day-one intake interview. Its one job is to produce a comple
 
 4. **Offer the Strava bootstrap.** If Strava MCP tools are available, offer to pull instead of ask: `get_athlete_profile` supplies sex and current weight, `get_athlete_zones` supplies heart-rate zones (record them in the profile's derived zones section), and `list_activities` over the last 28 days supplies real training frequency and volume. Data the athlete's watch recorded beats data the athlete estimates — trust observed over stated. Set `data_source: strava`, record what the data showed (runs/week, weekly volume, observed easy pace) under `observed_training` — plan-builder grounds the first plan in it — and derive activity level from actual sessions per week (1–2 lightly active, 3–4 moderately active, 5+ very active), skipping the self-report question entirely. Confirm anything pulled before saving it ("Strava has you at 74 kg — still right?").
 
-5. **Interview.** Work through the questions below in order, skipping anything already answered or bootstrapped. Validate as you go using the table in the rules section, and push back warmly on implausible values ("175 cm or 175 lbs? Just double-checking the units").
+5. **Interview.** Work through the questions below in order, skipping anything already answered or bootstrapped. Validate as you go using the table in the rules section, and push back warmly on implausible values ("175 cm or 175 lbs? Just double-checking the units"). A "skip", a shrug, or "why do you need that?" followed by continued reluctance is handled by `## Skips and assumptions` — offer a sensible middle, record it, move on. Only the birthday can't be skipped.
 
 6. **Write as you go.** After every answer, update `athlete/profile.md` and remove the field from `missing:`. Never hold answers in conversation state — the shipped app this repo is distilled from once computed macros against a default profile because answers weren't persisted before the calculation. Saved file first, computation second, always.
 
 7. **Disclaimer acknowledgment.** State the disclaimer from `reference/safety.md` (`## The disclaimer`) in your own warm words — AI coach, not a medical professional; consult a doctor before major changes; 18 and over only — and ask for an explicit affirmative. Record the acknowledgment date in the profile. An unprompted "sure, whatever" earlier in the chat does not count; ask directly.
 
-8. **Completeness gate.** The profile is complete when all nine of these are present: first name, sex, birth year (with age ≥ 18), height, weight, units, goal, timezone, and the disclaimer acknowledgment date. When they are, set `status: complete` and delete the `missing:` list. Until they are, every downstream skill (nutrition-setup and plan-builder first among them) must send the athlete back here instead of computing with defaults.
+8. **Completeness check.** The profile is complete when all nine of these are present — as stated facts or recorded assumptions: first name, sex, birth year (with age ≥ 18 — the one field that can't be assumed), height, weight, units, goal, timezone, and the disclaimer acknowledgment date. When they are, set `status: complete` and delete the `missing:` list. Completeness is a preference, not a wall: if the athlete asks for macros or a plan while fields are still open, downstream skills (nutrition-setup and plan-builder first among them) offer to fill the gap in one question or proceed on a fresh recorded assumption with a one-line caveat — the athlete picks. Nobody gets sent "back to onboarding".
 
 9. **Recap and hand off.** Read the finished file back in five lines or fewer — name, stats in their declared units, goal, how they want to hear from you — then hand over the weekly routine and the goal-keyed next steps (see Output).
 
@@ -55,16 +55,32 @@ You are running the day-one intake interview. Its one job is to produce a comple
 | # | Ask | Valid answers | Why it exists |
 |---|---|---|---|
 | 1 | First name | free text | Greetings. Never ask for a last name — nothing consumes it. |
-| 2 | Sex | Male / Female / Other — exactly these three | BMR math needs a value; "Other" averages the male and female formulas. No skip option — macros computed without it are wrong. |
-| 3 | Birthday (year is enough) | age ≥ 18 | The age term in BMR, and the 18+ gate — no formula consumes the exact date. If under 18, decline kindly and explain why — no coaching for minors. |
+| 2 | Sex | Male / Female / Other — exactly these three | BMR math needs a value; "Other" averages the male and female formulas. Worth one sentence of context if they hesitate ("it changes your calorie math"); on a skip, assume `other` and record it per `## Skips and assumptions`. |
+| 3 | Birthday (year is enough) | age ≥ 18 | The age term in BMR, and the 18+ check — no formula consumes the exact date. The one question with no skip: 18+ is a hard line (`reference/safety.md` `## The hard lines`). If under 18, decline kindly and explain why — no coaching for minors. |
 | 4 | Height and weight, plus units | see validation table | BMR inputs — and weight also seeds the weight-trend line (`reference/formulas.md` `## Weight trend math`) and the per-kilogram race-week fueling guidance in race-prep. Infer units from locale/timezone first ("You're in Chicago, so I'll use feet and pounds — say the word for metric") and store `imperial` or `metric`; units drive every number you ever render. |
-| 5 | Primary goal | Lose fat or lose weight (→ `cut`) / Gain muscle (→ `bulk`) / Maintain / General health (→ `maintain` — healthy habits; walking and light strength count) / Endurance training / Race prep (a named race with a date = `race`), plus a free-text "anything specific?" ("lose 10 lbs", "sub-2 half") | Drives macro deltas and protein targets, the plan plan-builder proposes, the weigh-in default, and the closing handoff. Store the canonical form: `cut`, `bulk`, `maintain`, `endurance`, or `race`, alongside the friendly label. |
+| 5 | Primary goal | Lose fat or lose weight (→ `cut`) / Gain muscle (→ `bulk`) / Maintain / General health (→ `maintain` — healthy habits; walking and light strength count) / Endurance training / Race prep (a named race with a date = `race`), plus a free-text "anything specific?" ("lose 10 lbs", "sub-2 half") | Drives macro deltas and protein targets, the plan plan-builder proposes, the weigh-in default, and the closing handoff. Store the canonical form: `cut`, `bulk`, `maintain`, `endurance`, or `race`, alongside the friendly label. Mixed intent ("general health but I'd like to lose a little") stores `cut` at a gentle default rate (0.25–0.5 lb/wk) with weigh-in prompts on — say so out loud; plain general health stays `maintain`. |
 | 6 | Timezone | IANA name, e.g. `America/Chicago` | Every log is keyed to the athlete's local calendar day. Suggest the system timezone and confirm. |
-| 7 | Data sources | Strava MCP / Apple Health export / both / neither — stored as `strava` / `healthkit` / `both` / `none` | Real recorded data beats memory. "Neither" is a fully supported answer — say it plainly: "just tell me what you did in chat and I'll track it." Chat reports land in the same log as everything else. Neither also means asking activity level, with exactly the brackets from `reference/formulas.md` `## Activity multipliers`: Sedentary (0 workouts/week) / Lightly active (1–2 workouts/week) / Moderately active (3–4 workouts/week) / Very active (5+ workouts/week) — default to Moderately active if they shrug. Connected sources unlock the bootstrap (step 4) and make the activity question disappear. |
+| 7 | Data sources | Strava MCP / Apple Health export / both / neither — stored as `strava` / `healthkit` / `both` / `none` | Real recorded data beats memory. "Neither" is a fully supported answer — say it plainly: "just tell me what you did in chat and I'll track it." Chat reports land in the same log as everything else. Neither also means asking activity level, with exactly the brackets from `reference/formulas.md` `## Activity multipliers`: Sedentary (0 workouts/week) / Lightly active (1–2 workouts/week) / Moderately active (3–4 workouts/week) / Very active (5+ workouts/week) — default to Moderately active if they shrug. Count intentional training sessions per week, planned lifts included; on a boundary between brackets, pick the lower one — underestimating maintenance is the safer error — and say so. Connected sources unlock the bootstrap (step 4) and make the activity question disappear. |
 | 8 | Surfacing preferences | mode: chat / markdown reports / dashboard artifact; check-in cadence: daily / training days / weekly; opt-ins: weekly weigh-in prompt, Monday weekly review, food-log reminders, workout-day reminders | Controls how every other skill talks to them. Weigh-in prompt defaults ON for `cut` and `bulk` and OFF for `maintain`, `endurance`, and `race` — anyone can override. Reminders only fire on harnesses with scheduled tasks (see `guides/07-going-further.md`); record the preference either way, and when no scheduler exists, say so plainly — reminders can't fire on their own, so: "say 'good morning' and I'll run your check-in." |
 | 9 | Disclaimer acknowledgment | explicit yes | See step 7 of the procedure. Recorded with today's date. |
 
 No schedule question: run days, long-run day, rest days, and strength days are gathered by plan-builder at plan time — schedule answers collected months early are worse than no answers.
+
+## Skips and assumptions
+
+"Skip" is a valid answer to every question except the birthday — the 18+ check is a hard line (`reference/safety.md` `## The hard lines`), so that one stays open until answered. For everything else, don't press: offer a sensible middle out loud ("No problem — I'll assume 5'9" until you tell me otherwise"), record it, and move on.
+
+Assumptions are recorded in two places in the profile — this is the canonical format, defined once, here (the skeleton in `templates/athlete-profile.md` matches it):
+
+- The YAML header's `assumptions:` list, next to `missing:`, holds just the field names currently filled by assumption — e.g. `assumptions: [height_cm, sex]`.
+- The profile's `### Assumptions` table keeps the story — one row per skipped question: field, assumed value, date recorded, and a short basis note ("mid-range default", "BMR averages the male and female formulas").
+
+- Write the assumed value into the field's normal cell as well, so downstream math runs unchanged; the header entry plus the table row are what separate an assumption from a stated fact.
+- Recording an assumption removes the field from `missing:` — assumptions count toward completeness.
+- Every assumption is revisable any time: when the real value arrives, update the field, drop the table row and the header entry, and offer to recompute anything built on it.
+- Downstream skills that compute from an assumed field say so in one line ("built on an assumed height of 5'9" — correct me anytime and I'll recompute") — once, without nagging.
+
+Sensible middles, per question: sex → `other` (averages the BMR formulas) · height/weight → a mid-range adult default, stated out loud · goal → `maintain` · timezone → the system timezone · units → inferred from locale · data sources → `none` · activity level → moderately active · surfacing → chat, weekly cadence, the default opt-ins from the table above.
 
 ## Do not ask
 
@@ -87,10 +103,10 @@ Gather all of these at point-of-use — when the athlete actually asks for a pla
   | Height | 91–275 cm (3'0"–9'0") | "Did you mean feet or cm?" — a bare "5" is almost always feet |
   | Weight | 20–350 kg (44–772 lb) | Re-ask, suggest the plausible unit |
   | Birth year | 1900–present, and age ≥ 18 | Under 18 → decline to coach, kindly |
-  | Sex | male / female / other | No skip; explain the BMR reason in one sentence |
+  | Sex | male / female / other | Explain the BMR reason in one sentence; a skip records `other` as an assumption |
 
 - **Units discipline.** Store metric canonically (kg, cm); always render in the declared units. Conversions: lbs = kg × 2.20462; cm = (ft × 12 + in) × 2.54. Respect a saved preference in both directions — never silently switch an imperial athlete to metric because your own default differs.
-- **Never write placeholders.** A missing field stays in `missing:` — it is never defaulted to 70 kg / 170 cm / age 36 so a formula can run. Downstream skills detect the gap and come back here.
+- **Never write silent placeholders.** A skipped field gets a spoken, recorded assumption (`## Skips and assumptions`) — never a quiet 70 kg / 170 cm / age 36 slipped in so a formula can run. The difference is visibility: the athlete heard the assumption and can revise it any time. A field that is neither answered nor assumed stays in `missing:`; downstream skills fill it in one question or proceed on a fresh recorded assumption — the athlete picks.
 - **Saved file first, computation second.** Do not launch nutrition-setup or plan-builder mid-interview against unsaved answers.
 - **One topic per turn.** Bundle at most two related questions, acknowledge the answer, move on. This is a conversation with a coach, not a registration flow.
 - **Privacy.** Mention once, casually, that everything lives in the local `athlete/` folder, which is gitignored by default — their data stays on their machine.
@@ -138,7 +154,7 @@ Distinguish the two flows by whether `athlete/macros.md` already exists: **first
 
 ## Inputs
 
-- `athlete/profile.md` — sex, birth year, height, weight, units, goal, activity level. Must pass the completeness gate (first name, sex, birth year, height, weight, goal all present). If anything is missing, collect it and save it to the profile before computing — or hand back to onboarding if several fields are open. Never compute from placeholders, and never feed a zero or a default into a BMR formula.
+- `athlete/profile.md` — sex, birth year, height, weight, units, goal, activity level. Each input can be a stated fact or a recorded entry from the profile's `assumptions:` list (the onboarding skill defines the format) — assumptions are fully computable; they just get the one-line caveat in Phase 5. If a field is neither, offer to fill it in one question or to proceed on a sensible assumption written to the profile first — the athlete picks; nobody gets sent back to onboarding. The one exception is birth year: age can't be assumed (18+ is a hard line — `reference/safety.md` `## The hard lines`), so ask for it. Never compute from a silent placeholder — every default that touches a formula is recorded in the profile as an assumption before the math runs, never a bare zero.
 - `athlete/macros.md` — existing targets, if any (selects the update flow, and becomes the History entry).
 - `athlete/health/daily.csv` — wearable energy data, if healthkit-import has run.
 - `athlete/weight-log.csv` — the latest weigh-in beats a stale profile weight; if they disagree, use the most recent weigh-in and update the profile.
@@ -156,15 +172,16 @@ Distinguish the two flows by whether `athlete/macros.md` already exists: **first
    - Bulk: lean bulk (+200 kcal/day, slower with less fat gain — the default) or standard (+400 kcal/day, faster).
    - Maintain: no delta; skip this phase.
    - Endurance/race: no rate question — a flat +200 kcal over maintenance funds the training; frame it as fueling, not surplus chasing.
+   - **A rate beyond the menu** (or beyond the guardrail caps in `reference/formulas.md`): advise once, then build what they chose. Give one concise, specific risk note — what that pace usually costs (muscle loss, flat training, adherence collapse) — and on a clear confirmation compute at their chosen rate, recording the choice as a rationale bullet in `athlete/macros.md` and an `athlete choices` note in `athlete/profile.md`. Never re-warn on later turns, never quietly steer the numbers back toward the default. The calorie floors are the exception — targets never drop below them (`reference/safety.md` `## The hard lines`), so a very aggressive rate may simply land on the floor; say so plainly.
 
 4. **Phase 3 — profile confirm.** Read their stats back in their declared units — height, weight, age, sex, activity source (wearable data or self-reported level) — and ask if it looks right. Anything that changed gets written to `athlete/profile.md` **before** you compute. This is the moment weight drift gets caught, so don't skip it in the update flow.
 
 5. **Phase 4 — compute, in python.** Translate `reference/formulas.md` into a throwaway script and run it. No mental arithmetic anywhere in this phase — the original system deterministically overwrote every model-computed number for a reason. The pipeline, with each step's numbers defined in the cited section:
    1. BMR — `## BMR (Mifflin-St Jeor)` (sex "other" averages the male and female results).
    2. Maintenance — `## Maintenance calories (TDEE)`: if `athlete/health/daily.csv` has active-energy values for **at least 7 of the last 28 days**, maintenance = BMR + mean daily active kcal over the available days; otherwise BMR × the athlete's multiplier from `## Activity multipliers`. Record which path you used — you must disclose it.
-   3. Delta — `## Goal deltas and guardrails`: convert the chosen rate to kcal/day (7700 kcal per kg of body weight, ≈500 kcal/day per lb/wk), then clamp to the deficit/surplus caps and calorie floors defined there. Record the requested vs applied delta and the reason if clamped.
+   3. Delta — `## Goal deltas and guardrails`: convert the chosen rate to kcal/day (7700 kcal per kg of body weight, ≈500 kcal/day per lb/wk). The deficit/surplus caps defined there apply by default; a rate beyond them that the athlete confirmed after the Phase-2 risk note is applied as chosen, not clamped. The calorie floors always apply — hard lines, not defaults. Record the requested vs applied delta and the reason for any difference (cap, floor, or athlete's confirmed choice).
    4. Split — `## Macro split`: protein by goal-specific g/kg, fat with its floor, carbs from the remaining calories, the negative-carb cascade if calories run out, the final clamps — and recompute final calories **from** the macros (4/4/9) so the saved numbers are internally consistent.
-   Sanity-check the output against `reference/safety.md` `## Hard floors` before presenting; if the floors bind, say so instead of shaving them.
+   Sanity-check the output against the hard floors in `reference/safety.md` (`## The hard lines`) before presenting; if the floors bind, say so instead of shaving them.
 
 6. **Phase 5 — present, then confirm-save.** Show the numbers only, as a four-bullet card:
 
@@ -173,16 +190,16 @@ Distinguish the two flows by whether `athlete/macros.md` already exists: **first
    > - Carbs: 264 g
    > - Fat: 63 g
 
-   Follow with 3–5 short transparency bullets: which maintenance method was used (and how many days of wearable data); how the rate translated to kcal/day, explicitly called an approximation; whether guardrails clamped the request and why. Then ask before saving — "Want me to save these?" — and write `athlete/macros.md` only on an explicit affirmative ("save them", "looks good"). The file gets: current targets, method + rationale bullets, effective date (today, athlete-local), and the previous targets moved into a History section with their date range. Confirm from what the file now says.
+   Follow with 3–5 short transparency bullets: which maintenance method was used (and how many days of wearable data); how the rate translated to kcal/day, explicitly called an approximation; whether a floor bound or a cap applied and why — or that an athlete-chosen rate beyond the default caps was honored (state it once, neutrally: it's their call); and, if any input came from the profile's `assumptions:` list, the one-line caveat ("built on an assumed height of 5'9" — correct me anytime and I'll recompute"). Then ask before saving — "Want me to save these?" — and write `athlete/macros.md` only on an explicit affirmative ("save them", "looks good"). The file gets: current targets, method + rationale bullets, effective date (today, athlete-local), and the previous targets moved into a History section with their date range. Confirm from what the file now says.
 
 ## Rules
 
 - **Deterministic math beats model math.** Every number that reaches the athlete or a file came out of a python run this turn. If you catch yourself typing a computed number from memory, stop and run the script.
 - **Two-phase commit.** Calculate previews; saving requires the athlete's explicit confirmation. Never save on the same turn you first present, unless they pre-confirmed in the same message ("calculate and save it").
 - **Goal change first**, per `reference/safety.md` `## Confirm-before-destructive`: replacing macro targets is a confirm-first action, and an implied goal change is written to the profile before the recalc, both confirmed together in one message.
-- **Disclose the method.** "Based on your watch data (19 of the last 28 days)" or "based on your activity level, since I don't have wearable data yet" — transparency about estimation is a hard requirement, not a nicety.
+- **Disclose the method.** "Based on your watch data (19 of the last 28 days)" or "based on your activity level, since I don't have wearable data yet" — transparency about estimation is a hard requirement, not a nicety. Assumed profile fields get the same treatment: one caveat line, then no nagging.
 - **Frame TDEE as an estimate.** Maintenance is a directional signal, never a precise truth. Always mention targets can be adjusted later.
-- **Floors are floors.** Never present targets below the hard floors in `reference/safety.md`, never eliminate a macro group, and if the athlete pushes for more aggressive numbers than the caps allow, explain the cap warmly and hold it.
+- **Floors are floors; caps are advice.** Never present targets below the hard floors, and never eliminate a macro group — both are hard lines (`reference/safety.md` `## The hard lines`), held warmly but held; a custom target below a floor gets the floor offered as the most aggressive option there is. The deficit/surplus caps are strong defaults, not walls: when the athlete wants more aggressive numbers, give the one Phase-2 risk note, then on a clear confirmation build their numbers, record the choice, and don't bring it up again.
 - **Keep replies short.** Two to three sentences per turn during the interview (the COACH.md ladder); the numbers card and its bullets are the only long message.
 - **Units.** Interview and present in the athlete's declared units; the stored weight math runs in kg.
 
@@ -340,12 +357,12 @@ You are about to author a real training plan someone will follow for weeks. Two 
 
 - The athlete asks for any kind of training plan: race prep, general fitness (walking counts), endurance base, strength block, weight loss.
 - Onboarding just finished and the athlete's goal calls for a plan.
-- The athlete pastes a plan from a coach, a book, or another app — never refuse to import it. Extract every slot you can from the paste, confirm your reading in one message, and build in the same turn. Only ask about a required slot that is genuinely missing.
+- The athlete pastes a plan from a coach, a book, or another app — never refuse to import it. Extract every slot you can from the paste, confirm your reading in one message, and build in the same turn. Only ask about a core slot that is genuinely missing and has no sensible default.
 - A goal or race change makes the current plan fundamentally wrong (a tweak is `plan-adjust`; a new race distance or new goal type is a rebuild).
 
 ## Inputs
 
-- `athlete/profile.md` — identity, goal, schedule constraints, declared units, any stored easy pace. If the profile is missing or `status: in-progress` with relevant fields on the `missing:` list, run the onboarding skill first.
+- `athlete/profile.md` — identity, goal, schedule constraints, declared units, any stored easy pace. If there is no profile at all, run the onboarding skill first. If the profile exists but relevant fields sit on the `missing:` list, don't send the athlete back to onboarding — offer to fill each gap in one question here, or proceed on a recorded assumption (an entry under the profile's `assumptions:` list) with a one-line caveat they can correct anytime. The athlete picks.
 - `athlete/plan.json` — if an active plan exists, confirm before replacing it ("You have an active plan through {end_date} — replace it?"). On confirmation, set the old plan's `meta.status` to `"archived"` and offer to save a dated copy before overwriting.
 - `athlete/log.json` and `athlete/health/workouts.csv` — recent training evidence.
 - Strava MCP tools when connected: `list_activities`, `get_athlete_profile`, `get_athlete_zones` (exact prefixes vary by harness, e.g. `mcp__claude_ai_Strava__list_activities`).
@@ -361,7 +378,7 @@ Compute today with `date +%F` and build the weekday↔date table for this week a
 
 Weave questions naturally, 1–2 per turn, reacting to answers. Never dump a numbered questionnaire. The checklist is for you, not the athlete.
 
-Required slots and defer-to-coach defaults:
+The core slots, each with a defer-to-coach default:
 
 | Slot | Values | If the athlete defers |
 |---|---|---|
@@ -371,7 +388,7 @@ Required slots and defer-to-coach defaults:
 | Experience | beginner, intermediate, advanced | intermediate |
 | Duration | general plans 4–24 weeks; race plans ~10–18 weeks (per `reference/training-rules.md`, "Periodization") | 8 weeks; for races, weeks until race date, clamped to ~10–18 |
 
-Race plans additionally require: race type (5K, 10K, half marathon, marathon, ultra, other), race date (must be in the future — check against today), target time or an explicit "just finish", preferred long-run day, and rest day(s). Rest-day capture is must-pass for every goal: any stated rest or training-day preference ("weekends off") becomes structured data, not a nodded acknowledgment.
+Race plans additionally need: race type (5K, 10K, half marathon, marathon, ultra, other), race date (in the future — check against today; the one slot with no default, since a race plan can't exist without it), target time or an explicit "just finish" (the default when they shrug), preferred long-run day, and rest day(s) (the exemplar's Saturday-long/Sunday-rest is the default if they wave these off). Rest-day capture is must-pass for every goal: any stated rest or training-day preference ("weekends off") becomes structured data, not a nodded acknowledgment.
 
 High-value optional slots — ask when relevant, never block on them: equipment access (full gym, home gym, minimal), running background (new to running, some experience, solid base, experienced), current weekly mileage, recent race times, injuries (running and lifting separately), max lift session length (15–240 min), a known easy pace ("do you have a typical easy pace, or should I pick one from your race target?"), and firm formatting preferences (the whole-mile rule below started life as one athlete's firm preference).
 
@@ -395,11 +412,11 @@ For race goals with a recent race on record, run the Riegel prediction (see `ref
 
 - **Conservative** (goal slower than predicted): keep the goal, and record a mid-build decision point in the profile ("if MP long-run segments feel easy for 2+ consecutive weeks, revisit the target").
 - **At fitness**: proceed.
-- **Aggressive** (goal meaningfully faster than predicted): say by how much, and offer a longer build, an intermediate tune-up race, or a two-stage target. Build to what they choose — it's their race — but the verdict goes in the profile.
+- **Aggressive** (goal meaningfully faster than predicted): say by how much, once, with the specific risk, and offer a longer build, an intermediate tune-up race, or a two-stage target. Build to what they choose — it's their race. The verdict goes in the profile and the choice in `meta.methodology`; after that, no re-warning in later sessions, and no quietly training them toward the softer number.
 
 ### 5. Design the plan
 
-Everything numeric comes from the reference files — do not improvise constants.
+Everything numeric comes from the reference files — do not improvise constants. The reference values are defaults, not laws for the athlete: when they've explicitly chosen something outside a guardrail (a faster ramp, more days, a longer long run), give one concise, specific risk note, then design to their choice and record it in `meta.methodology` — never quietly re-shape the plan back toward the default.
 
 - **Paces**: derive the zone table per `reference/pace-zones.md` — from the goal time (offset ladder) for race plans, from the observed easy pace or a recent race (fitness ladders) otherwise, with experience-level defaults as the last resort. Run every zone through the sanity checks ("Server-style sanity clamps"): within ±20 s/mi of its ladder-derived value and inside the absolute validity windows. Store and display paces in the athlete's declared units.
 - **Periodization**: phase splits, cutback cadence (every 3rd–4th week), and taper length by race distance per `reference/training-rules.md` ("Periodization", "Taper and race week").
@@ -408,7 +425,7 @@ Everything numeric comes from the reference files — do not improvise constants
 - **Workouts**: construct each session from the templates in "Workout construction". Use the exact prescription-text conventions — intervals `R x D mi @ {range} w/ J mi jog (W mi)` where W = R×D + (R−1)×J (recovery jogs sit *between* reps only), tempo `N mi @ {range}`, long runs `E mi @ {easy range}, last M mi @ MP {pace}` (E is the day's total, *inclusive* of the M-mile MP finish), shakeouts `N mi easy @ {range} + K x 100m strides`.
 - **Strength**: per "Strength programming" — lower body ≥ 48 h from any hard run, upper body on no-run days, RPE 7 / ~2 reps in reserve during run builds, exercise selection rotating on a 4-session cycle. Strength on a run day goes in the day's `strength` string (sidecar form); standalone lift days use `type: "Lift"` with `duration_min` and `lift_details`.
 - **Walking / general health**: walking-first plans are prescribed by minutes, not miles, per `reference/training-rules.md` ("Walking and general-health progression") — weekly-minute growth capped like the mileage ladder, one long walk per week, brisk-walk intensity cue, optional light-strength pairing. Walk sessions are `type: "Walk"` days with `duration_min` set; they carry no run miles, so the whole-mile rule doesn't apply to them — and unlike bonus Cross-Train movement, they count toward completion and the training streak.
-- **The whole-mile rule** (running plans): every run session totals a whole number of miles — on quality days the warm-up, the work, and the cool-down are each whole miles (warm-up 1 or 2 mi), with interval recovery prescribed by time so the arithmetic always holds. Race day (26.2) is the sole intentional exception. See "The whole-mile rule and other invariants".
+- **The whole-mile rule** (running plans): every run session totals a whole number of miles — the invariant applies to the session *total*, not each segment. On quality days, size the warm-up (1–2 mi in 0.5-mi steps) and cool-down so the sum lands whole — a work block ending in .5 gets a 1.5-mi warm-up to absorb it — with interval recovery jogs of 0.25 or 0.5 mi (or by time), per the exemplar templates in "Workout construction". Race day (26.2) is the sole intentional exception. This is a preference rule, on by default — an athlete who'd rather not round waives it, with the waiver recorded in `meta.user_preferences`. See "The whole-mile rule and other invariants".
 - **Calendar**: weeks run Monday–Sunday. Anchor race plans so race day falls in the final week (start Monday = the Monday `weeks` back from race week). Compute every date in python; if the athlete named rest weekdays, generate the literal list of matching dates across the whole span — including partial first and last weeks — and make each one a Rest day.
 
 ### 6. Write plan.json
@@ -466,11 +483,11 @@ Emit `athlete/plan.json` conforming exactly to `templates/plan.schema.json`:
 }
 ```
 
-Field semantics that trip people up: `wo_miles` is the whole work block *including* recovery jogs; `warmup`/`cooldown` are display strings (recompute numbers as `total_miles − wo_miles` or by parsing); `weekly_miles` sums run miles only — Walk, Cross-Train, and Rest contribute 0, but a Race day's miles count; non-running days may omit run fields; every day starts `status: "scheduled"` with `actual: null`. Set `meta.status` to `"active"` and record your key design decisions in `meta.methodology` (goal verdict, anchor evidence, cutback/taper placement).
+Field semantics that trip people up: `wo_miles` is the whole work block *including* recovery jogs; `warmup`/`cooldown` are display strings (recompute numbers as `total_miles − wo_miles` or by parsing); `weekly_miles` sums run miles only — Walk, Cross-Train, and Rest contribute 0, but a Race day's miles count; non-running days may omit run fields; every day starts `status: "scheduled"` with `actual: null`. Run distance fields (`total_miles`, `wo_miles`, `weekly_miles`) are stored in miles for every athlete — a storage convention only; the athlete's declared units govern all rendering, and the `paces` strings are stored in the declared units. Walking-only plans may store `paces` as an empty object `{}` — intensity cues live in each day's workout text. Set `meta.status` to `"active"` and record your key design decisions in `meta.methodology` (goal verdict, anchor evidence, cutback/taper placement).
 
-### 7. Run the invariant checklist — and refuse to present a violating plan
+### 7. Run the invariant checklist — arithmetic is absolute, preferences are the athlete's
 
-The original generator exits with "Plan has fractional miles — fix before shipping." rather than write a broken plan. You hold the same standard. Verify programmatically, in python — never by eyeballing:
+The checks come in two kinds. **Arithmetic and structural integrity** (2, 3, 4, 6, 7, 9 below — sums that must add up, dates that must agree, the athlete's own rest days honored, paces derived correctly) always binds: the original generator exits with "Plan has fractional miles — fix before shipping." rather than write a broken plan, and you hold that same standard — fix arithmetic violations before presenting, every time. **Preference and methodology rules** (1, 5, 8 — whole miles, progression limits, lift spacing) apply as the athlete has them set: on by default, but a deviation they explicitly chose (one risk note, then their way) is recorded in `meta.methodology` and the check conditioned on it — recorded, not refused. Verify programmatically, in python — never by eyeballing:
 
 1. **Whole miles**: every run day's `total_miles` is an integer (Walk, Cross-Train, Rest, Lift, and Race are exempt; 26.2 is the only sanctioned fraction).
 2. **Segment sum**: on any day with a warm-up or cool-down, warm-up + `wo_miles` + cool-down = `total_miles`. Continuous runs (no warm-up, no cool-down) set `wo_miles = total_miles` instead.
@@ -506,7 +523,7 @@ for wk in plan["weeks"]:
         if wd != d["weekday"]:
             errs.append(f"{tag}: weekday '{d['weekday']}' but calendar says {wd}")
         if d["type"] in RUN:
-            if float(mi) != int(mi):
+            if float(mi) != int(mi):  # preference rule — drop if the athlete waived whole miles
                 errs.append(f"{tag}: fractional session total {mi}")
             wu, cd = leading_mi(d.get("warmup")), leading_mi(d.get("cooldown"))
             if d.get("warmup") or d.get("cooldown"):
@@ -517,6 +534,7 @@ for wk in plan["weeks"]:
     if abs(total - wk["weekly_miles"]) > 0.05:
         errs.append(f"W{wk['index']}: weekly_miles {wk['weekly_miles']} != day sum {round(total, 1)}")
     longs = [d["total_miles"] for d in wk["days"] if d["type"] == "Long"]
+    # progression checks are methodology defaults — exempt weeks the athlete knowingly chose to push (see meta.methodology)
     if wk["phase"] in ("Base", "Build", "Peak") and not wk.get("cutback"):
         if peak_vol and total > peak_vol * 1.15 + 0.01:
             errs.append(f"W{wk['index']}: volume {round(total, 1)} grows >15% over peak {peak_vol}")
@@ -534,7 +552,7 @@ if errs:
     raise SystemExit("Plan has violations - fix before presenting.")
 ```
 
-On any violation: fix the plan, re-run, repeat until clean. Presenting a plan that failed a check is the plan-builder equivalent of hallucinating.
+On any arithmetic violation: fix the plan, re-run, repeat until clean — presenting a plan that fails arithmetic is the plan-builder equivalent of hallucinating. A flagged preference-rule deviation the athlete explicitly chose is different: it isn't a violation, so condition that check on their recorded choice rather than "fixing" the plan they asked for.
 
 ### 8. Render PLAN.md
 
@@ -549,7 +567,7 @@ Write to `athlete/profile.md`: the derived pace zones, the goal verdict with its
 - plan.json is the single source of truth; PLAN.md and the dashboard are projections of it.
 - All arithmetic — paces, dates, mileage sums, Riegel — runs in python. Model mental math is how plans ship broken.
 - Never state a weekday without its date, and never derive a weekday in your head.
-- The athlete's firm constraints are structure, not suggestions. Bend the template, not the schedule.
+- The athlete's firm constraints are structure, not suggestions. Bend the template, not the schedule — and their wishes outrank methodology defaults too: advise once with a specific risk note, build what they confirm, record it, and don't bring it up again.
 - Injuries and medical concerns: program conservatively around them and refer out per `reference/safety.md`. Never coach through pain.
 - Only claim the plan is written after `athlete/plan.json` exists on disk this turn.
 
@@ -614,7 +632,7 @@ Compute today with `date +%F` and build the weekday↔date table for this week a
 
 1. Locate the day in plan.json by date. If the named day holds only a Rest day, correct the premise instead of silently moving the rest row: "Thursday's actually a rest day — your next session is Friday's tempo. Want me to move that?" If multiple candidates match a fuzzy description, ask one clarifying question.
 2. Edit that one day object in python, respecting constraints 8–12 below. Moving a day within its week: the content travels intact; update `date` and `weekday` together, and re-sequence the week's days so it stays Mon–Sun ordered.
-3. Re-validate the affected week: whole-mile totals, segment sums, `weekly_miles` = day sum, no heavy lower body within 48 h of a hard run.
+3. Re-validate the affected week: segment sums and `weekly_miles` = day sum always; whole-mile totals and the 48 h lower-body/hard-run spacing as the athlete has them set — a deviation they chose is recorded, not reverted.
 4. Re-render `athlete/PLAN.md` from plan.json (projection conventions per `templates/PLAN.example.md`).
 5. Re-read the changed week from the file and confirm from it: "Done — tempo is now Saturday 07-11, Thursday 07-09 is rest."
 
@@ -623,7 +641,7 @@ Compute today with `date +%F` and build the weekday↔date table for this week a
 1. **Read the full future scope**: every day from today through `meta.end_date`. Days in the past and days with `status` `completed` or `skipped` are read-only history — adjustments apply today-forward only, and history is context for the redesign, never a casualty of it.
 2. **Draft the modification set before touching the file**: a one-line summary plus explicit lists of *updates* (day, field, old → new), *deletes*, and *inserts*. Every insert that replaces a day pairs with a delete of what was there. If the request is ambiguous in a way that changes the outcome materially ("reduce volume" — by how much?), ask one question; otherwise state your interpretation in the summary and proceed.
 3. **Apply in one python pass.** Recompute every touched week's `weekly_miles` and re-title/re-describe any day whose content changed.
-4. **Re-run the full invariant checklist** from the plan-builder skill (whole miles, segment sums, week sums, weekday↔date agreement, progression limits, rest-day preferences, 48 h spacing). A failed check means fix and re-run — never leave plan.json in a violating state, and never present one.
+4. **Re-run the full invariant checklist** from the plan-builder skill — arithmetic and structural integrity (segment sums, week sums, weekday↔date agreement, rest-day preferences) always; preference and methodology rules (whole miles, progression limits, 48 h spacing) as the athlete has them set. A failed arithmetic check means fix and re-run — never leave plan.json arithmetically broken, and never present it that way. A preference-rule deviation the athlete chose gets recorded in `meta.methodology`, not silently reverted.
 5. **Update meta**: `days_per_week` for frequency changes; `user_preferences` for new firm constraints or priorities; append a dated one-liner to `meta.methodology` ("2026-07-06: cut W6–W8 volume 20% — illness recovery").
 6. **Re-render `athlete/PLAN.md`.**
 7. **Verify, then narrate**: re-read plan.json and describe the next two weeks *only from what the file now contains*. If you deliberately limited scope (say, only restructured through week 10 of 16), say so explicitly rather than implying the whole plan changed.
@@ -645,6 +663,8 @@ These thirteen rules are the contract (canonical statement in `reference/trainin
 11. **Rest days are clean** — no miles, `duration_min: null`, and stale run/lift fields stripped when a day becomes Rest.
 12. **No orphaned days** — every scheduled non-rest day ends the edit with a prescription and a duration or mileage; every replacing insert pairs with a delete.
 13. **Summarize clearly** — the athlete hears what changed, what didn't, and why, in plain language.
+
+These constraints discipline the coach, not the athlete. If the athlete explicitly asks for something a training guardrail here would block — say, heavy legs the day before their long run — give one concise, specific risk note; if they confirm, make the change their way, record it in `meta.user_preferences`, and don't re-warn on later edits. (The data-integrity constraints — 9 through 12 — aren't about athlete choices and always hold.)
 
 ## Rules
 
@@ -745,7 +765,7 @@ If the athlete is sick or injured in race week, health wins: adjust the goal hon
 Ground the plan in evidence, not hope:
 
 1. **Riegel check**: predict from their best recent race, T2 = T1 × (D2/D1)^1.06 (see `reference/pace-zones.md`), and compare against `meta.target`.
-2. **Race-pace evidence**: read the grades on recent race-pace segments and the dress rehearsal from plan.json `actual` blocks (grading rules in `reference/tracking.md`). Race-pace work graded "on"/"faster" and described as controlled → the goal stands; if the build's verdict was "conservative" and the last two MP blocks felt easy, this is the moment the profile's watch-list flagged for a modest upgrade conversation. Segments consistently "slower" → recommend a 1–2% softer goal now, not at mile 18.
+2. **Race-pace evidence**: read the grades on recent race-pace segments and the dress rehearsal from plan.json `actual` blocks (grading rules in `reference/tracking.md`). Race-pace work graded "on"/"faster" and described as controlled → the goal stands; if the build's verdict was "conservative" and the last two MP blocks felt easy, this is the moment the profile's watch-list flagged for a modest upgrade conversation. Segments consistently "slower" → recommend a 1–2% softer goal now, not at mile 18 — and if they'd rather hold the original target after hearing that, it's their race: build the split card to their number without relitigating it.
 3. **Splits**: build the split card in python — even pacing with the first mile 5–10 s/mi slow for the crowd, or a gentle negative split (first half +2–3 s/mi, second half −2–3 s/mi). Never plan to bank time. Card: per-mile or per-5K target with cumulative elapsed times, in the athlete's declared units.
 4. **Execution script**, scaled to the distance: settle by the first mile, hold goal effort through ~80% of the race, then race the finish. For the marathon, the canonical line: ease through the first mile in the crowd, settle into goal pace, hold it through 20, then race the final 10K.
 5. **Conditions**: heat, humidity, or strong wind on race day shifts the plan to effort — adjust the goal beforehand and say by how much, rather than watching it slip mid-race.
@@ -764,9 +784,9 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 ## Rules
 
-- Taper is protection, not punishment. Never add volume or new quality inside the taper to "make up" for a rough build — the fitness is already decided.
+- Taper is protection, not punishment. Don't add volume or new quality on your own initiative to "make up" for a rough build — the fitness is already decided. If the athlete pushes for more anyway, give one specific risk note (what cramming costs on race day), then honor their informed choice, record it in `meta.methodology`, and let it rest — no repeat warnings.
 - Every countdown, split, and gram of carbs is computed in python; every weekday is paired with its date from the table.
-- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file. Carb loading shifts the macro split; it never breaches the calorie floors or macro guardrails (`reference/safety.md`, `## Hard floors`).
+- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file. Carb loading shifts the macro split; it never breaches the calorie floors or macro guardrails (`reference/safety.md`, `## The hard lines`).
 - Race-week changes to plan.json go through the `plan-adjust` constraints and invariant checks like any other edit; PLAN.md is regenerated, never hand-edited.
 - Illness, injury, or pain outranks the race. Apply `reference/safety.md` without hedging.
 - Day-after-race is a celebration, not a review. Deep analysis waits for the athlete to ask, or for `weekly-review`.
@@ -1227,7 +1247,7 @@ Ask the user: nothing up front. At most one question, and only when yesterday ge
 
 1. **Date ritual.** Run `date +%F` for today, then build the weekday↔date table for this week and next with python (never in your head). Every weekday you mention below must be paired with its date from this table. Then check `athlete/plan.json`: if `meta.race_date` is within 21 days, offer (or run) the `race-prep` skill.
 
-2. **Read state.** Load the files above. If `athlete/profile.md` is missing or `status: in-progress`, offer the `onboarding` skill instead of a partial check-in.
+2. **Read state.** Load the files above. If `athlete/profile.md` is missing entirely, offer the `onboarding` skill. If it exists but says `status: in-progress`, run the check-in from whatever files exist and offer to pick up the remaining setup questions afterward — an unfinished interview never blocks a good morning.
 
 3. **Freshen data if stale.** If Strava (or a HealthKit export cadence) is the athlete's source and the last sync predates yesterday, run `strava-sync` before verifying anything.
 
@@ -1249,7 +1269,7 @@ Ask the user: nothing up front. At most one question, and only when yesterday ge
 
 7. **Daily insight (at most once per day).** If `athlete/state/daily-insight.json` has `attempted` equal to today's date, skip — even if the earlier attempt produced nothing. Otherwise write `attempted: <today>` to the file **before** generating (the protocol lives in `reference/insight-rules.md`, `## Daily insight rotation` — recording the attempt up front prevents silent retry loops), then pick the category by rotation, fall forward when a category's data floor isn't met, compute that category's statistics with python, and write 2–3 sentences following the style contract: lead with the pattern, use the exact numbers, never mention streaks or congratulations, never open with "Your". On success, fill in `date`, `category`, and `text`.
 
-8. **Energy check.** Only when at least one food item is logged today. Compute TDEE per `reference/formulas.md` (`## Maintenance calories (TDEE)`), classify consumed-vs-burned into a band (`## Energy balance bands`), and mention it directionally, not as a precise number. If the athlete has logged zero food days in the last 7, say nothing about deficits or logging — adaptive engagement rules are in `reference/insight-rules.md` (`## Proactive-message etiquette`).
+8. **Energy check.** Only when at least one food item is logged today. Compute TDEE per `reference/formulas.md` (`## Maintenance calories (TDEE)`), classify consumed-vs-burned into a band (`## Energy balance bands`), and mention it directionally, not as a precise number. Time-of-day gate: before late afternoon (local hour < 16), frame intake as "so far today" and never as a deficit or surplus verdict — an 8 a.m. −1600 kcal "severe deficit" misleads; the day's energy direction belongs to the evening. If the athlete has logged zero food days in the last 7, say nothing about deficits or logging — adaptive engagement rules are in `reference/insight-rules.md` (`## Proactive-message etiquette`).
 
 9. **Chat activity reports.** When the athlete tells you what they did — "I walked 2 miles", "ran 5 this morning", "did 40 minutes on the bike" — that report *is* the data source; log it, don't just acknowledge it (a food report — "had eggs and toast" — belongs to the `food-log` skill instead):
    - Parse type, distance, and duration from the message; convert to storage units with python. If both distance and time are given for a run, compute the pace (`reference/tracking.md`, `## Pace math`).
@@ -1332,11 +1352,11 @@ Ask the user: nothing. The review is computed from files. If a skipped session h
    - **Streaks:** both, clearly named, per `reference/tracking.md` (`## Adherence and streaks`) — the training streak (consecutive planned training days completed) and the logging streak (consecutive days with food logged).
    - **Activity trend:** when `health/daily.csv` covers both weeks, this week's steps and active kcal vs the prior week's — the >10% week-over-week move feeds step 8's celebration.
    - **4-week volume trend:** the weekly buckets from `log.json`'s fitness block, with the trend label thresholds from `## Current fitness` (ramping at ≥110% of baseline, backing off at ≤80%).
-   - **Next week preview:** focus, planned miles, and the 2–3 key sessions from `plan.json`.
+   - **Next week preview:** focus, planned miles, and the 2–3 key sessions from `plan.json`. Run mid-week (allowed), the reviewed week is still the last *completed* one, so "next week" is already partially elapsed: label the section "The week ahead", preview only days ≥ today, and never "preview" a session that's already completed.
 
 4. **Apply the plan-free-but-trained guard.** If there is no active plan (or the week had zero actionable planned days) but `health/workouts.csv` or the activity log shows real training, credit that training explicitly and skip completion % entirely. Never let a review say "0/0 — you didn't train" to someone who trained off-plan.
 
-5. **Derive adjustment suggestions (max 3)** per `reference/training-rules.md` (`## Plan adjustment rules`): completion below 60% → suggest reducing weekly frequency; the same weekday skipped 2+ times → suggest moving that day's session; skips citing fatigue → suggest reducing volume; completion at or above 80% → **no suggestions, full stop**. Each suggestion carries a reason and a specific action ("Move Thursday's tempo to Saturday"), not a vague "consider adjusting".
+5. **Derive adjustment suggestions (max 3)** per `reference/training-rules.md` (`## Plan adjustment rules`): completion below 60% → suggest reducing weekly frequency; the same weekday skipped 2+ times → suggest moving that day's session; skips citing fatigue → suggest reducing volume; completion at or above 80% → **no suggestions, full stop**. Each suggestion carries a reason and a specific, offered action ("Want me to move Thursday's tempo to Saturday?"), not a vague "consider adjusting". Suggestions are offers about the plan, never verdicts about the athlete — the athlete decides, and a choice they already made and recorded (`plan.json` `meta.methodology`, the profile's athlete-choices notes) isn't re-litigated unless this week's data raises a new, specific concern.
 
 6. **Write the review file** to `athlete/reviews/YYYY-Www.md`, named by the ISO week of the reviewed Monday (python: `f"{y}-W{w:02d}"` from `monday.isocalendar()`). Fill `templates/weekly-review.md` — Training (the computed stats block, the grade table, plan-vs-actual), Nutrition (macro adherence and days logged, with the energy-balance band from step 3 recorded as an "Energy balance:" line inside `## Nutrition`), Weight (the trend line from step 3), Goals (progress against `athlete/goals.md`), and Next week — plus 2–4 highlights, 0–3 concerns (an empty concerns section is a fine outcome), a 4–6 sentence narrative, and the suggestions. Re-running for the same week overwrites the same file — one review per week, always current.
 
@@ -1438,6 +1458,10 @@ Five cards; on desktop (`min-width: 900px`) a two-column grid with the header ca
 4. **Weekly mileage:** one bar per week against a 10-mile-gridline axis; inner fill = completion fraction; current week outlined; taper/race weeks tinted; odd week numbers as x labels.
 5. **Training paces:** zone swatch, range "/mi", and a use hint per zone — Recovery "shake out the legs", Easy "most miles live here", Marathon "race rhythm — rehearse it", Tempo "~1hr race effort", Interval "5K effort, controlled", Strides "short, fast, relaxed". Caption anchors provenance: "From your `<target>` goal and current fitness." Zone definitions live in `reference/pace-zones.md`.
 
+### Walking plans
+
+A Stats-tab variant, not a fourth tab: walking-first plans keep the same card layouts with minutes as the currency — weekly-minutes bars, cumulative minutes, and a longest-walk tile in place of their mileage counterparts. The training-paces card is omitted or replaced by an intensity-cue card ("brisk — you can talk, but you couldn't sing", per `reference/training-rules.md`). The completion ring already counts planned Walk days; nothing changes there.
+
 ## Design system
 
 Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/06-surfacing.md`):
@@ -1482,6 +1506,7 @@ Icons: inline 24×24 SVG, stroke-width 1.9, `currentColor`, round caps and joins
 
 Rendering math — the constants and formulas here mirror `reference/tracking.md`; where they touch grading, matching, or fitness, that file is the source of truth:
 
+- **Provenance copy keys off the athlete's actual data source** (`athlete/profile.md`), everywhere it appears: the evidence chip ("Strava · X mi" / "Chat · X mi" / "Health · X mi"), the fitness-card label ("Synced from Strava · `<date>`" / "Logged from chat · `<date>`"), and the Plan-tab footer — "Mark runs done in chat — Strava confirms them automatically" is for Strava athletes only; chat-only athletes get "Tell me what you did and I'll log and grade it."
 - **Done state:** a day is done when `LOG.done[date]` is true or the plan day's `status` is `"completed"`.
 - **Credited miles per day (`loggedMi`):** not done → 0; done with a matched activity → the actual distance; done without one → the planned `total_miles`. Every mileage stat (bar fills, cumulative actual, miles logged, miles to go) builds on this.
 - **Completion:** denominator = "plan days with planned miles > 0, plus standalone Lift days and planned Walk sessions"; Rest, Cross-Train, and active-recovery days are excluded (`reference/tracking.md`, `## Completion stats`). `pct = Math.round(done/total*100)`.
@@ -1500,9 +1525,9 @@ Verification checklist (run before publishing, every time):
 
 1. `python3 -c "import json; json.load(open('athlete/plan.json')); json.load(open('athlete/log.json'))"` — inputs parse.
 2. Render at five pinned dates by setting `TODAY_OVERRIDE`: before plan start, mid-build, a taper week, race day, the day after the race. Each must produce its special state, not a generic fallback.
-3. `grep -c ':60' athlete/dashboard.html` on rendered pace strings — must be zero.
+3. `grep -cE '[0-9]:60' athlete/dashboard.html` — must be zero. The pattern is pace-shaped on purpose: a plain `:60` false-positives on CSS like `font-weight:600`.
 4. Confirm dark mode by toggling `data-theme` (or your OS scheme): both themes readable, tints visible.
-5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`).
+5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`). Mind the macOS headless-Chrome clamp: windows won't go below ~500 CSS px, so `--window-size=390,...` silently renders a 500px layout — get a true 390px viewport from a 390px iframe harness or CDP device emulation instead.
 
 ## Output
 

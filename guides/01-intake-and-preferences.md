@@ -13,6 +13,14 @@ The surviving interview asks only for inputs that formulas and plans consume —
 
 So the intake is minimal, and the option vocabularies for everything deferred (race distances, lifting days, equipment, meals per day) live with the skills that use them.
 
+## Guiding, not gatekeeping
+
+The second half of the philosophy is about who the interview's rules bind: they bind the coach — what it asks, what it writes, what it computes from — never you. Three consequences:
+
+- **Every question is skippable except the birth year** (18+ is a hard line — `reference/safety.md` § The hard lines). Say "skip" to anything else and the coach offers a sensible middle, records it under the profile's `assumptions:` list — clearly separated from your stated facts, revisable any time — and moves on. Anything later built on an assumption carries a one-line caveat ("built on an assumed height of 5'9" — correct me anytime and I'll recompute").
+- **Advice comes once, then your call stands.** When you want something outside a guardrail — a faster ramp, an aggressive rate — the coach gives one concise, specific risk note, then builds what you chose and records the choice. It doesn't re-warn on later turns, and it doesn't quietly steer things back toward its own defaults.
+- **The completeness gate is a preference, not a wall.** A complete profile makes the math better, so the coach works toward one — but a gap never sends you back to the interview. Downstream skills offer to fill it in one question or proceed on a recorded assumption; you pick.
+
 ## The question inventory
 
 The `onboarding` skill asks these, in this order. Each answer is validated on arrival and written to `athlete/profile.md` immediately (see resumability, below).
@@ -20,8 +28,8 @@ The `onboarding` skill asks these, in this order. Each answer is validated on ar
 | # | Question | Valid answers | Why it's asked |
 |---|---|---|---|
 | 1 | First name | Free text | Greeting. Last name is deliberately never collected — nothing reads it. |
-| 2 | Sex | Male / Female / Other | BMR needs a value (`reference/formulas.md` § BMR (Mifflin-St Jeor)). There is no skip option: "Other" covers non-binary athletes without breaking the math, and computing macros from a placeholder produces wrong numbers. |
-| 3 | Birth year | Age ≥ 18 | The age term in BMR — and an eligibility gate. Your coach refuses to coach minors (`reference/safety.md` § The disclaimer), and the year alone is enough — no formula consumes your exact birthday. |
+| 2 | Sex | Male / Female / Other | BMR needs a value (`reference/formulas.md` § BMR (Mifflin-St Jeor)); "Other" covers non-binary athletes without breaking the math. Skippable like everything else: on a skip the coach records `other` — which computes BMR as the mean of the male and female results — as an assumption, and macros recompute the moment you correct it. |
+| 3 | Birth year | Age ≥ 18 | The age term in BMR — and an eligibility gate. This is the one question with no skip or assumption path: 18+ is a hard line, and your coach declines to coach minors (`reference/safety.md` § The hard lines). The year alone is enough — no formula consumes your exact birthday. |
 | 4 | Height and weight, plus units | Height 91–275 cm (3'0"–9'0"); weight 20–350 kg (44–772 lbs); units imperial or metric, inferred from locale with an offer to switch | BMR again — and weight also seeds the weight-trend line (`reference/formulas.md` § Weight trend math) and the per-kilogram race-week fueling guidance in race-prep; units drive every number the coach renders. Bounds exist because of a real bug: a user typed "5" meaning five feet into a centimeter field, passed a naive `> 0` check, and got garbage macros. Out-of-range values get a "did you mean feet vs cm?" prompt, not silent acceptance. |
 | 5 | Primary goal | Lose fat or lose weight / Gain muscle / Maintain / General health (healthy habits — walking and light strength count) / Endurance training / Race prep (a named race with a date) — plus a free-text "anything specific you're aiming for?" | Sets macro deltas and protein targets, picks the plan plan-builder proposes, the weigh-in default, and the closing handoff. Stored canonically as `cut` / `bulk` / `maintain` / `endurance` / `race` with a friendly label. |
 | 6 | Timezone | IANA timezone, inferred and confirmed | Every date in the system anchors to *your* local calendar day. The app learned the hard way that server-UTC "today" breaks evening logging and makes goals expire a day early west of UTC. |
@@ -83,9 +91,9 @@ The incremental-write rule isn't just convenience. The original app once compute
 
 ## Completeness gates
 
-Before nutrition-setup computes macros or plan-builder generates a training plan — or any skill computes against the profile — it checks the same completeness predicate the interview enforces: first name, sex, birth year (age ≥ 18), height, weight, units, goal, timezone, and a disclaimer acknowledgment date all present, with `status: complete`. If anything is missing, the skill asks for it — it never computes with defaults, and it never computes from unsaved conversation state. The ordering is always: update `athlete/profile.md` first, *then* run the math against what the file says.
+Before nutrition-setup computes macros or plan-builder generates a training plan — or any skill computes against the profile — it checks the same completeness predicate the interview works toward: first name, sex, birth year (age ≥ 18), height, weight, units, goal, timezone, and a disclaimer acknowledgment date. If something is missing, the skill offers you the choice: answer it in one question, or proceed on a sensible assumption recorded in the profile's `assumptions:` list, with a one-line caveat on whatever gets built. What never bends is the source discipline: the coach computes only from what `athlete/profile.md` says — a stated fact or a recorded assumption, never a silent default and never unsaved conversation state — and updates the file first, *then* runs the math against it.
 
-A corollary from the same bug family: missing values are omitted, never zeroed. A BMR formula fed height = 0 produces confident nonsense; a prompt with the height field absent produces a question. Absence is information.
+A corollary from the same bug family: missing values are omitted, never zeroed. A BMR formula fed height = 0 produces confident nonsense; a prompt with the height field absent produces a question — or an offered assumption, written down before it's used. Absence is information.
 
 ## Bootstrapping from Strava
 
@@ -103,7 +111,7 @@ Intake ends with the coaching disclaimer, stated plainly: this is an AI coach, n
 
 ## What the interview produces
 
-One file: `athlete/profile.md`, with sections for identity, body, goal, constraints and schedule, preferences, derived zones and paces, and the disclaimer acknowledgment — the full skeleton with every field and its valid values is in `templates/athlete-profile.md`. (The constraints-and-schedule and derived-zones sections start blank: plan-builder fills them at plan time.) Every downstream skill reads this file first. It is the closest thing this system has to a soul: correct it freely, and your coach believes the correction.
+One file: `athlete/profile.md`, with sections for identity, body, goal, constraints and schedule, preferences, derived zones and paces, the disclaimer acknowledgment, and any recorded assumptions from skipped questions — the full skeleton with every field and its valid values is in `templates/athlete-profile.md`. (The constraints-and-schedule and derived-zones sections start blank: plan-builder fills them at plan time.) Every downstream skill reads this file first. It is the closest thing this system has to a soul: correct it freely, and your coach believes the correction.
 
 ## What happens next
 

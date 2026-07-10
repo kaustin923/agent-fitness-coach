@@ -133,7 +133,7 @@ Estimate max HR from the highest value observed in recent hard efforts when avai
 
 ## Default paces by experience level
 
-When no seed, race time, or goal exists, start from these ranges (structured plan data stores min/km; show the athlete their declared units):
+When no seed, race time, or goal exists, start from these ranges (the default tables below are given in min/km with min/mi conversions; the plan's `paces` strings are stored in the athlete's declared units, and run distances are stored in miles as a storage convention — see `templates/plan.schema.json`):
 
 | Run type | Default range (min/km) | Approx. (min/mi) | Note |
 |---|---|---|---|

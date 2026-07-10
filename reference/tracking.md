@@ -12,7 +12,7 @@ Compute everything here in python. Two constants recur everywhere: 1 mile = 1609
 2. **Filter to runs.** `sport_type == "Run"` exactly. `VirtualRun` and `TrailRun` are excluded by default; include them only as a deliberate, recorded choice.
 3. **Longest run wins.** If multiple runs share a date, keep the one with the most raw meters. (Doubles collapse to one entry — the shakeout's miles vanish from the match map; mention doubles in the sync digest rather than silently dropping them.)
 4. **Record the match** in `log.json` `activities`: `{date: {dist_mi, pace, name, id, source}}` — distance in miles to 1 decimal, pace as `M:SS` per mile (`"--"` when distance is 0), `source` `"strava"` (or `"healthkit"`, `"manual"`).
-5. **Auto-check completed days.** For each matched date where the plan day has planned miles > 0, set `done[date] = true` and fill the plan day's `actual` (`distance_mi`, `pace`, `source`, `grade`, `activity_id`), status `completed`. A run on a rest day checks nothing. The athlete never manually logs a run their device already proved — Strava confirms, the athlete doesn't log.
+5. **Auto-check completed days.** For each matched date where the plan day has planned miles > 0, set `done[date] = true` and fill the plan day's `actual` (`distance_mi`, `pace`, `source`, `grade`, `activity_id`), status `completed`. A run on a rest day checks nothing. For athletes with a connected source, the athlete never manually logs a run their device already proved — Strava confirms, the athlete doesn't log; for `data_source: none` athletes, chat reports *are* the record.
 6. **Past run days with no match** get a gentle "not yet synced" note, never a failure state — ask whether the run was missed or the watch just didn't upload.
 
 ### Any workout type, scored (the HealthKit pipeline)
@@ -45,7 +45,7 @@ Guards that keep matching honest:
 
 ## Run grading
 
-Three graders, used for different jobs. All verdict language is neutral — states, not judgments.
+Three graders, used for different jobs. All verdict language is neutral — states, not judgments. Walk days carry no grade by design — the done check is the outcome.
 
 ### Zone grade (simple, per-zone check)
 
@@ -107,10 +107,15 @@ Windows are day-offsets from today: bucket k covers days `[7k, 7(k+1))` back fro
 - ratio ≤ 80% → **backing off** (tapering, illness, or life — worth one gentle question, not an alarm)
 - otherwise → steady
 
-Two conventions that keep the picture honest:
+Three conventions that keep the picture honest:
 
 - **Widen the sync window 35 days before plan start.** Fitness computed only from plan-period runs misses the base the athlete brought into week 1; syncs fetch from `plan start − 35 days` through race/end date.
 - **Always surface `syncedDate`.** The window is relative to today, so a stale block quietly rots; "Synced from Strava · 2026-07-04" makes staleness visible. When live sync is unavailable, show the last-synced data with that provenance label — never empty stats.
+- **Cold start: unknown is not zero.** When logging began after the window start (e.g. a chat-only athlete with no pre-plan history), the earlier buckets are unknown, not empty — render them as "—" and suppress the trend ratio and label entirely. A 194% "ramping up" computed against empty pre-plan weeks is an artifact of missing data, not a trend.
+
+### Duration-based plans (walking)
+
+For walking-first plans the fitness block uses minutes as the currency — weekly minute buckets, longest walk (minutes), and sessions per week — with no pace field. The window math and the conventions above carry over unchanged.
 
 ## Adherence and streaks
 

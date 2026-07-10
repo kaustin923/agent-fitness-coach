@@ -59,6 +59,7 @@ Compute all of these before evaluating any rule. All date and hour values are th
 - **No wearable rows today** → suppress every rule that reads `active_kcal` or `move_pct`. Missing data is not a zero-activity day.
 - A missing or zero target makes any ratio against it count as "never fires" — macro targets and the daily move target alike.
 - Rest and active-recovery sessions are excluded from every "did they train" check and every completion denominator, everywhere.
+- **Already rendered in the same message** → an insight whose content the surrounding message just displayed is suppressed as subsumed — e.g. `home_morning_preview` never fires inside a daily check-in that just showed the today card.
 
 ### General domain
 
@@ -89,7 +90,7 @@ Templates use `{placeholders}`; adapt the phrasing, keep the number and the acti
 | `fitness_morning_empty_stomach` | 5 ≤ hour < 11 and training_day and nothing logged | "Training day, nothing logged yet. If you eat before sessions, now's the time." | 4 | warning | 4 h |
 | `fitness_rest_day_recovery` | rest_day and an active plan exists | "Rest day by design. Easy movement, water, sleep — that's where the adaptation happens." | 3 | info | 4 h |
 | `fitness_skipped_workout` | ≥1 skipped non-active-recovery workout today | "Today's {title} got skipped — that's okay. Stay consistent and get back at it tomorrow." | 3 | info | 4 h |
-| `fitness_consecutive_training` | ≥3 consecutive training days (walk back up to 7 days; a day counts if it has any completed non-rest, non-active-recovery workout; stop at the first gap) | "{n} training days in a row. Consider making tomorrow a rest day — adaptation needs recovery." | 3 | warning | 4 h |
+| `fitness_consecutive_training` | ≥3 consecutive training days (walk back up to 7 days; a day counts if it has any completed non-rest, non-active-recovery workout; stop at the first gap), and tomorrow is not a scheduled quality or long session in the plan — never suggest resting into a Tempo, Interval, or Long day | "{n} training days in a row. Consider making tomorrow a rest day — adaptation needs recovery." | 3 | warning | 4 h |
 | `fitness_calorie_surplus_lifting` | goal = bulk and (lift_pending or a lift completed today) and consumed ≥ target_cal | "Calories on target on a lifting day — exactly what a lean bulk should look like." | 3 | success | 4 h |
 | `fitness_weekly_volume_check` | week_planned > 0 | "{week_completed} of {week_planned} sessions done this week." | 2 | info | 4 h |
 
@@ -150,7 +151,7 @@ Compute the chosen category's statistics deterministically, flag anything that c
 | `activity_trend` | Recent-7-day averages vs days 21–28 (requires ≥3 days of old data). | abs(steps delta) > 2000/day, or abs(active kcal delta) > 150/day |
 | `workout_completion` | Completion rate over the window, excluding rest and active-recovery; skip counts by session type. | completion < 60% with ≥5 workouts, or a type with ≥2 skips has the highest skip ratio |
 | `energy_balance_alignment` | Per logged day: balance = intake − (BMR + active kcal); average it. | goal implies losing and avg balance > +100, or goal implies gaining and avg balance < −200, or abs(avg balance) > 500 |
-| `muscle_balance_recovery` | Completed non-rest, non-active-recovery workouts only. Muscle groups by title/type keywords — chest: chest, bench, push · back: back, pull, row · legs: leg, squat, deadlift, lower · shoulders: shoulder, ohp, press · arms: arm, bicep, tricep, curl · core: core, ab, plank · cardio: run, cardio, hiit, conditioning. | max group count ≥ 2.5 × min group count with max ≥ 4 (imbalance), or longest gap between training days ≥ 5 days |
+| `muscle_balance_recovery` | Completed non-rest, non-active-recovery workouts only. Muscle groups by title/type keywords — chest: chest, bench, push · back: back, pull, row · legs: leg, squat, deadlift, lower · shoulders: shoulder, ohp, press · arms: arm, bicep, tricep, curl · core: core, ab, plank · cardio: run, walk, cardio, hiit, conditioning · general: upper, full body (a catch-all that never enters the imbalance ratio). If no lift title resolves to a specific muscle group, skip this category entirely (fall forward in the rotation) — a cardio-vs-chest "imbalance" built from unclassifiable titles is an artifact, not a pattern. | max group count ≥ 2.5 × min group count with max ≥ 4 (imbalance), or longest gap between training days ≥ 5 days |
 
 ### Style contract
 

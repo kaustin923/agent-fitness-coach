@@ -68,6 +68,10 @@ Five cards; on desktop (`min-width: 900px`) a two-column grid with the header ca
 4. **Weekly mileage:** one bar per week against a 10-mile-gridline axis; inner fill = completion fraction; current week outlined; taper/race weeks tinted; odd week numbers as x labels.
 5. **Training paces:** zone swatch, range "/mi", and a use hint per zone — Recovery "shake out the legs", Easy "most miles live here", Marathon "race rhythm — rehearse it", Tempo "~1hr race effort", Interval "5K effort, controlled", Strides "short, fast, relaxed". Caption anchors provenance: "From your `<target>` goal and current fitness." Zone definitions live in `reference/pace-zones.md`.
 
+### Walking plans
+
+A Stats-tab variant, not a fourth tab: walking-first plans keep the same card layouts with minutes as the currency — weekly-minutes bars, cumulative minutes, and a longest-walk tile in place of their mileage counterparts. The training-paces card is omitted or replaced by an intensity-cue card ("brisk — you can talk, but you couldn't sing", per `reference/training-rules.md`). The completion ring already counts planned Walk days; nothing changes there.
+
 ## Design system
 
 Carry these tokens verbatim; they are the visual identity of the whole project (also documented in `guides/06-surfacing.md`):
@@ -112,6 +116,7 @@ Icons: inline 24×24 SVG, stroke-width 1.9, `currentColor`, round caps and joins
 
 Rendering math — the constants and formulas here mirror `reference/tracking.md`; where they touch grading, matching, or fitness, that file is the source of truth:
 
+- **Provenance copy keys off the athlete's actual data source** (`athlete/profile.md`), everywhere it appears: the evidence chip ("Strava · X mi" / "Chat · X mi" / "Health · X mi"), the fitness-card label ("Synced from Strava · `<date>`" / "Logged from chat · `<date>`"), and the Plan-tab footer — "Mark runs done in chat — Strava confirms them automatically" is for Strava athletes only; chat-only athletes get "Tell me what you did and I'll log and grade it."
 - **Done state:** a day is done when `LOG.done[date]` is true or the plan day's `status` is `"completed"`.
 - **Credited miles per day (`loggedMi`):** not done → 0; done with a matched activity → the actual distance; done without one → the planned `total_miles`. Every mileage stat (bar fills, cumulative actual, miles logged, miles to go) builds on this.
 - **Completion:** denominator = "plan days with planned miles > 0, plus standalone Lift days and planned Walk sessions"; Rest, Cross-Train, and active-recovery days are excluded (`reference/tracking.md`, `## Completion stats`). `pct = Math.round(done/total*100)`.
@@ -130,9 +135,9 @@ Verification checklist (run before publishing, every time):
 
 1. `python3 -c "import json; json.load(open('athlete/plan.json')); json.load(open('athlete/log.json'))"` — inputs parse.
 2. Render at five pinned dates by setting `TODAY_OVERRIDE`: before plan start, mid-build, a taper week, race day, the day after the race. Each must produce its special state, not a generic fallback.
-3. `grep -c ':60' athlete/dashboard.html` on rendered pace strings — must be zero.
+3. `grep -cE '[0-9]:60' athlete/dashboard.html` — must be zero. The pattern is pace-shaped on purpose: a plain `:60` false-positives on CSS like `font-weight:600`.
 4. Confirm dark mode by toggling `data-theme` (or your OS scheme): both themes readable, tints visible.
-5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`).
+5. If browser tooling is available, screenshot at 390px and 1180px widths — most overflow bugs only show at phone width (the screenshot-loop method is described in `guides/06-surfacing.md`). Mind the macOS headless-Chrome clamp: windows won't go below ~500 CSS px, so `--window-size=390,...` silently renders a 500px layout — get a true 390px viewport from a 390px iframe harness or CDP device emulation instead.
 
 ## Output
 

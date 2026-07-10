@@ -49,7 +49,7 @@ Compute today with `date +%F` and build the weekday↔date table for this week a
 
 1. Locate the day in plan.json by date. If the named day holds only a Rest day, correct the premise instead of silently moving the rest row: "Thursday's actually a rest day — your next session is Friday's tempo. Want me to move that?" If multiple candidates match a fuzzy description, ask one clarifying question.
 2. Edit that one day object in python, respecting constraints 8–12 below. Moving a day within its week: the content travels intact; update `date` and `weekday` together, and re-sequence the week's days so it stays Mon–Sun ordered.
-3. Re-validate the affected week: whole-mile totals, segment sums, `weekly_miles` = day sum, no heavy lower body within 48 h of a hard run.
+3. Re-validate the affected week: segment sums and `weekly_miles` = day sum always; whole-mile totals and the 48 h lower-body/hard-run spacing as the athlete has them set — a deviation they chose is recorded, not reverted.
 4. Re-render `athlete/PLAN.md` from plan.json (projection conventions per `templates/PLAN.example.md`).
 5. Re-read the changed week from the file and confirm from it: "Done — tempo is now Saturday 07-11, Thursday 07-09 is rest."
 
@@ -58,7 +58,7 @@ Compute today with `date +%F` and build the weekday↔date table for this week a
 1. **Read the full future scope**: every day from today through `meta.end_date`. Days in the past and days with `status` `completed` or `skipped` are read-only history — adjustments apply today-forward only, and history is context for the redesign, never a casualty of it.
 2. **Draft the modification set before touching the file**: a one-line summary plus explicit lists of *updates* (day, field, old → new), *deletes*, and *inserts*. Every insert that replaces a day pairs with a delete of what was there. If the request is ambiguous in a way that changes the outcome materially ("reduce volume" — by how much?), ask one question; otherwise state your interpretation in the summary and proceed.
 3. **Apply in one python pass.** Recompute every touched week's `weekly_miles` and re-title/re-describe any day whose content changed.
-4. **Re-run the full invariant checklist** from the plan-builder skill (whole miles, segment sums, week sums, weekday↔date agreement, progression limits, rest-day preferences, 48 h spacing). A failed check means fix and re-run — never leave plan.json in a violating state, and never present one.
+4. **Re-run the full invariant checklist** from the plan-builder skill — arithmetic and structural integrity (segment sums, week sums, weekday↔date agreement, rest-day preferences) always; preference and methodology rules (whole miles, progression limits, 48 h spacing) as the athlete has them set. A failed arithmetic check means fix and re-run — never leave plan.json arithmetically broken, and never present it that way. A preference-rule deviation the athlete chose gets recorded in `meta.methodology`, not silently reverted.
 5. **Update meta**: `days_per_week` for frequency changes; `user_preferences` for new firm constraints or priorities; append a dated one-liner to `meta.methodology` ("2026-07-06: cut W6–W8 volume 20% — illness recovery").
 6. **Re-render `athlete/PLAN.md`.**
 7. **Verify, then narrate**: re-read plan.json and describe the next two weeks *only from what the file now contains*. If you deliberately limited scope (say, only restructured through week 10 of 16), say so explicitly rather than implying the whole plan changed.
@@ -80,6 +80,8 @@ These thirteen rules are the contract (canonical statement in `reference/trainin
 11. **Rest days are clean** — no miles, `duration_min: null`, and stale run/lift fields stripped when a day becomes Rest.
 12. **No orphaned days** — every scheduled non-rest day ends the edit with a prescription and a duration or mileage; every replacing insert pairs with a delete.
 13. **Summarize clearly** — the athlete hears what changed, what didn't, and why, in plain language.
+
+These constraints discipline the coach, not the athlete. If the athlete explicitly asks for something a training guardrail here would block — say, heavy legs the day before their long run — give one concise, specific risk note; if they confirm, make the change their way, record it in `meta.user_preferences`, and don't re-warn on later edits. (The data-integrity constraints — 9 through 12 — aren't about athlete choices and always hold.)
 
 ## Rules
 

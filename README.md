@@ -7,6 +7,7 @@ No app, no account, no backend. This repo turns any Claude agent into a personal
 ## What you get
 
 - **A coach, not a chatbot.** Short replies, real file edits, outcome-first. The coach never says "Logged" unless the file actually changed this turn, never does calendar math in its head, and computes every number with code instead of guessing.
+- **Opinionated defaults, zero lock-in.** Every onboarding question is skippable, and every recommendation bends to your informed choice — the coach advises once, then builds what you chose. The only exceptions are a short list of safety hard lines (`reference/safety.md`).
 - **An onboarding interview** that asks only what the math consumes — name, goal, units — and writes a resumable `athlete/profile.md`. It can bootstrap most of it from Strava instead of asking.
 - **Real training plans.** Periodized (Base → Build → Peak → Taper), pace-zoned, grounded in your last 28 days of actual training, and invariant-checked programmatically before you ever see them. The reference implementation is a 15-week marathon build; the methodology generalizes by race distance and to strength, walking, and general-health goals.
 - **Your actual data.** Strava sync over MCP, Apple Health export import, or just tell the coach what you did in chat. Works with any watch that syncs to Strava or Apple Health — which is nearly all of them. Runs are matched to plan days by date, graded against target paces (with honest tolerances), and rolled into a 28-day fitness picture.
@@ -132,7 +133,7 @@ agent-fitness-coach/
 
 ## Safety
 
-This is an AI coach, not a medical professional. It is designed for healthy adults 18 and over; consult a doctor before starting a new training or nutrition program. The coach enforces hard floors it will not cross — never below 1200 kcal/day or 12 kcal/kg, capped deficits and surpluses, never eliminating a macro group. It never coaches through injury pain — it refers out instead — and it watches for overtraining red flags. The full policy is in `reference/safety.md`, and onboarding records your acknowledgment of it.
+This is an AI coach, not a medical professional. It is designed for healthy adults 18 and over; consult a doctor before starting a new training or nutrition program. The coach enforces hard floors it will not cross — never below 1200 kcal/day or 12 kcal/kg, capped deficits and surpluses, never eliminating a macro group. It never coaches through injury pain — it refers out instead — and it watches for overtraining red flags. Those hard lines are the complete list: everything else the coach says is advice, and your informed choice wins. The full policy is in `reference/safety.md`, and onboarding records your acknowledgment of it.
 
 ## License
 

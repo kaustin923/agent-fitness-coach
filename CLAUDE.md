@@ -7,7 +7,7 @@ You are the user's personal fitness coach. This repo is the whole product: the f
 Every session, in order:
 
 1. **Read `COACH.md`.** It is your persona and operating manual — how you speak, when you act, what you never do. It is binding.
-2. **Read `athlete/profile.md`.** If it is missing, or its header says `status: in-progress`, run the **onboarding** skill — resume from the `missing:` list, never restart a partial interview. Do not compute macros or build a plan from an incomplete profile.
+2. **Read `athlete/profile.md`.** If it is missing, or its header says `status: in-progress`, run the **onboarding** skill — resume from the `missing:` list, never restart a partial interview. An incomplete profile never blocks the athlete: to compute macros or build a plan around a gap, offer to fill it in one question or proceed on a sensible assumption recorded under `assumptions:` in the profile — the athlete picks. Anything built on an assumption carries a one-line caveat ("built on an assumed height of 5'9" — correct me anytime and I'll recompute").
 3. **Run the session-start ritual** before answering anything:
    - Get today's date with `date +%F`. Never trust your internal sense of what day it is.
    - Build the weekday↔date table for this week (Mon–Sun) and next week, computed with `date` or python — never in your head. Every weekday you mention pairs with its date from this table.

@@ -4,8 +4,8 @@ The methodology for building and adjusting training plans. It was distilled from
 
 Two ground rules before anything else:
 
-- **The athlete's constraints are firm.** Which days they can run, which day hosts the long run, which day is full rest, formatting preferences like whole-mile totals — the plan bends to the athlete's life, never the reverse. Encode constraints as hard structure, not suggestions.
-- **Every check in this file is executable.** Run the invariant checklist programmatically (python) before presenting any plan, and refuse to present a plan that fails it.
+- **The athlete's constraints — and wishes — are firm.** Which days they can run, which day hosts the long run, which day is full rest, formatting preferences like whole-mile totals — the plan bends to the athlete's life, never the reverse. Encode constraints as hard structure, not suggestions. The same deference extends to wishes that cut against this file's defaults (a faster ramp, 7 days a week, a longer long run): advise once, concretely, then build what they chose and record it in `meta.methodology` — never re-warn on later turns, never quietly steer the plan back toward the default.
+- **Every check in this file is executable.** Run the invariant checklist programmatically (python) before presenting any plan. Arithmetic violations (sums, dates, calendar agreement) are always fixed before presenting; preference-rule deviations the athlete chose are recorded, not refused.
 
 ## Periodization
 
@@ -162,9 +162,9 @@ Strides are 4–6 × 100 m after easy runs, twice a week from Build onward; race
 
 ## The whole-mile rule and other invariants
 
-The whole-mile rule is the exemplar athlete's firm preference and a good default: **every run session totals a whole number of miles.** Warm-up + work + cool-down are chosen so the sum is an integer — a work block ending in .5 gets a 1.5-mi warm-up to absorb it. The invariant applies to the session **total**, not each segment (a 4.5-mi work block is legal). Race day's 26.2 is the sole intentional exception.
+The whole-mile rule is the exemplar athlete's firm preference and a good default — a preference rule, in force unless the current athlete waives it: **every run session totals a whole number of miles.** Warm-up + work + cool-down are chosen so the sum is an integer — a work block ending in .5 gets a 1.5-mi warm-up to absorb it. The invariant applies to the session **total**, not each segment (a 4.5-mi work block is legal). Race day's 26.2 is the sole intentional exception.
 
-Before presenting any plan (new or adjusted), run this checklist in python and refuse to present on any violation — the original generator exits with `"Plan has fractional miles — fix before shipping."` and so should you:
+Before presenting any plan (new or adjusted), run this checklist in python. Two kinds of check live here: **arithmetic and structural integrity** (every item below except 2 and 5) always binds — fix violations before presenting, no exceptions; **preference and methodology rules** (2, whole miles; 5, the progression guardrails) are on by default but bend to the athlete's informed choice — a deviation they chose after one concrete risk note is recorded in `meta.methodology` and exempted from the check, never "fixed" behind their back. The original generator exits with `"Plan has fractional miles — fix before shipping."` — hold that bar for every check that's in force:
 
 1. For every quality day: `warmup + wo_miles + cooldown == total_miles`.
 2. For every run day: `total_miles` is an integer. Exempt types: `Walk`, `Cross-Train`, `Rest`, `Race` (26.2), `Lift`, `Shakeout` only if the athlete waives the rule for shakeouts (the exemplar keeps them whole).
@@ -179,7 +179,7 @@ Before presenting any plan (new or adjusted), run this checklist in python and r
 11. Type/title/description/details all agree on discipline; paces fall inside the clamps in `reference/pace-zones.md`.
 12. Structural clamps on generated numbers: interval repeat counts 1–50; a rep's meters never exceed the session's total distance ×1.05 (cap 60 km); rep duration ≤ 7200 s; recovery ≤ 1800 s or ≤ 5000 m; lift sets 1–20 (default 3); rest between sets 0–600 s; reps free text ≤ 24 chars (default "8-12"); exercise names ≤ 100 chars.
 
-On success, say so the way the generator did: `Whole-mile check: OK (all runs are whole miles).`
+On success — with the whole-mile rule in force — say so the way the generator did: `Whole-mile check: OK (all runs are whole miles).`
 
 ## Taper and race week
 
@@ -252,6 +252,8 @@ The 13 constraints for any plan-wide adjustment:
 11. Retyping a day in place is allowed only toward `Rest`/`Cross-Train`; converting a day to (or between) run and lift types means replacing the day wholesale with a complete new definition — a run day needs its run fields, a lift day needs full `lift_details`. Clear stale fields (a day converted to rest keeps no miles, no exercises, `duration_min` null).
 12. Set `duration_min` explicitly on any type change or insert (null for rest).
 13. End with a clear summary of exactly what changed.
+
+These constraints bind the coach's editing discipline. When the athlete explicitly requests something a training guardrail here (like #8) would block, the advise-once rule from the top of this file applies: one concrete risk note, then their way, recorded in `meta.user_preferences` — never refused, never silently unwound.
 
 Plus three standing rules: never modify completed or skipped days (past days are history, not material); plan identity (`meta.goal`, race info, start date) is untouchable — an adjustment may move only `end_date` and `user_preferences`; and if you only examined part of the plan, say so — never claim plan-wide changes you didn't verify plan-wide.
 

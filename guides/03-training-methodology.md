@@ -185,7 +185,7 @@ raise SystemExit("Plan has fractional miles — fix before shipping.")
 
 That refusal is the point. The whole-mile rule sounds trivial, but satisfying it forces real craft: a 4.5-mile work block is legal because a 1.5-mile warm-up absorbs the half (week 9 uses a 2-mile warm-up and 1.5-mile cool-down); recoveries come in clean 0.25/0.5-mile increments so the arithmetic always closes; and Cross-Train, Rest, Lift, and race day's 26.2 are exempt (Shakeouts only if the athlete waives the rule — the exemplar keeps them whole). Forget the race-day exemption and your validator rejects its own finish line.
 
-The deeper principle: **a training plan is generated data, and generated data gets validated by code, not by vibes.** An agent writing plans must run this checklist programmatically (Python, not mental arithmetic) and refuse to present a plan that fails any check:
+The deeper principle: **a training plan is generated data, and generated data gets validated by code, not by vibes.** An agent writing plans runs this checklist programmatically (Python, not mental arithmetic). Arithmetic failures — sums, dates, calendar agreement — get fixed before the plan is ever shown; deviations from preference rules that the athlete explicitly chose (a waived whole-mile rule, a hotter progression) are recorded in the plan's methodology notes rather than refused:
 
 1. **Whole-mile rule** — every run day's total is an integer; Cross-Train/Rest/Lift/Race exempt (Shakeouts only if the athlete waives the rule).
 2. **Segment sum** — warm-up + work + cool-down equals the day's total on every structured day.

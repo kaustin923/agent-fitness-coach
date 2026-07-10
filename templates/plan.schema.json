@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "agent-fitness-coach/templates/plan.schema.json",
   "title": "Training plan (athlete/plan.json)",
-  "description": "Canonical machine-readable training plan. plan.json is the single source of truth: athlete/PLAN.md and athlete/dashboard.html are projections rendered from it and are never hand-edited. Written by the plan-builder and plan-adjust skills; actuals filled in by strava-sync, healthkit-import, and daily-checkin. Invariants that JSON Schema cannot express live in reference/training-rules.md ('The whole-mile rule and other invariants') and MUST be verified programmatically before a plan is presented: every run day's total_miles is a whole number (race day is the sole exception); warmup + workout + cooldown miles sum to total_miles on structured days; each week's weekly_miles equals the sum of its days' total_miles excluding Walk, Cross-Train, and Rest; weekly growth and long-run jumps stay inside the progression guardrails; and the final week's Race day falls exactly on meta.race_date.",
+  "description": "Canonical machine-readable training plan. plan.json is the single source of truth: athlete/PLAN.md and athlete/dashboard.html are projections rendered from it and are never hand-edited. Written by the plan-builder and plan-adjust skills; actuals filled in by strava-sync, healthkit-import, and daily-checkin. Invariants that JSON Schema cannot express live in reference/training-rules.md ('The whole-mile rule and other invariants') and MUST be verified programmatically before a plan is presented: every run day's total_miles is a whole number (race day is the sole exception); warmup + workout + cooldown miles sum to total_miles on structured days; each week's weekly_miles equals the sum of its days' total_miles excluding Walk, Cross-Train, and Rest; weekly growth and long-run jumps stay inside the progression guardrails; and the final week's Race day falls exactly on meta.race_date. Storage convention: run distance fields (total_miles, wo_miles, weekly_miles) are stored in miles for every athlete — storage only; the athlete's declared units govern all rendering, and the paces strings are stored in the declared units.",
   "type": "object",
   "required": ["meta", "paces", "weeks"],
   "properties": {
@@ -96,7 +96,7 @@
     },
     "paces": {
       "type": "object",
-      "description": "Zone name to pace-range strings in the athlete's declared units (the marathon methodology uses min/mi, e.g. \"9:15-9:45\"). Canonical keys: recovery, easy, marathon, tempo, interval, strides. Non-marathon plans may add or substitute goal-specific keys (e.g. \"race\" for half-marathon pace). Workout prescription text embeds these same ranges — regenerate the text whenever a zone changes, and note that peak-phase prescriptions may intentionally run a few seconds sharper than the table (reference/pace-zones.md).",
+      "description": "Zone name to pace-range strings in the athlete's declared units (the marathon methodology uses min/mi, e.g. \"9:15-9:45\"). Canonical keys: recovery, easy, marathon, tempo, interval, strides. Non-marathon plans may add or substitute goal-specific keys (e.g. \"race\" for half-marathon pace). Workout prescription text embeds these same ranges — regenerate the text whenever a zone changes, and note that peak-phase prescriptions may intentionally run a few seconds sharper than the table (reference/pace-zones.md). Walking-only plans may store an empty object {} — intensity cues live in each day's workout text.",
       "properties": {
         "recovery": { "type": "string", "description": "Recovery pace range, e.g. \"9:45-10:15\"." },
         "easy": { "type": "string", "description": "Easy/long-run pace range, e.g. \"9:15-9:45\"." },
@@ -174,6 +174,10 @@
           "type": "string",
           "description": "Headline in today-card convention, e.g. \"Tempo · 5 mi @ threshold\", \"Long · 11 mi, last 2 @ HMP\", \"Rest day\"."
         },
+        "description": {
+          "type": ["string", "null"],
+          "description": "2–3 personalized coaching sentences for the session (see reference/training-rules.md 'Descriptions'); optional — title and workout text carry the session without it."
+        },
         "total_miles": {
           "type": "number",
           "minimum": 0,
@@ -249,8 +253,8 @@
         },
         "source": {
           "type": "string",
-          "enum": ["strava", "healthkit", "manual"],
-          "description": "Where the evidence came from."
+          "enum": ["strava", "healthkit", "manual", "chat"],
+          "description": "Where the evidence came from. \"chat\" marks an athlete-reported session logged from conversation (daily-checkin) — for athletes with no connected device, the chat report is the record."
         },
         "grade": {
           "type": "string",

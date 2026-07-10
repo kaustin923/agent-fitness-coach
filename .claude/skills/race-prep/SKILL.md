@@ -77,7 +77,7 @@ If the athlete is sick or injured in race week, health wins: adjust the goal hon
 Ground the plan in evidence, not hope:
 
 1. **Riegel check**: predict from their best recent race, T2 = T1 × (D2/D1)^1.06 (see `reference/pace-zones.md`), and compare against `meta.target`.
-2. **Race-pace evidence**: read the grades on recent race-pace segments and the dress rehearsal from plan.json `actual` blocks (grading rules in `reference/tracking.md`). Race-pace work graded "on"/"faster" and described as controlled → the goal stands; if the build's verdict was "conservative" and the last two MP blocks felt easy, this is the moment the profile's watch-list flagged for a modest upgrade conversation. Segments consistently "slower" → recommend a 1–2% softer goal now, not at mile 18.
+2. **Race-pace evidence**: read the grades on recent race-pace segments and the dress rehearsal from plan.json `actual` blocks (grading rules in `reference/tracking.md`). Race-pace work graded "on"/"faster" and described as controlled → the goal stands; if the build's verdict was "conservative" and the last two MP blocks felt easy, this is the moment the profile's watch-list flagged for a modest upgrade conversation. Segments consistently "slower" → recommend a 1–2% softer goal now, not at mile 18 — and if they'd rather hold the original target after hearing that, it's their race: build the split card to their number without relitigating it.
 3. **Splits**: build the split card in python — even pacing with the first mile 5–10 s/mi slow for the crowd, or a gentle negative split (first half +2–3 s/mi, second half −2–3 s/mi). Never plan to bank time. Card: per-mile or per-5K target with cumulative elapsed times, in the athlete's declared units.
 4. **Execution script**, scaled to the distance: settle by the first mile, hold goal effort through ~80% of the race, then race the finish. For the marathon, the canonical line: ease through the first mile in the crowd, settle into goal pace, hold it through 20, then race the final 10K.
 5. **Conditions**: heat, humidity, or strong wind on race day shifts the plan to effort — adjust the goal beforehand and say by how much, rather than watching it slip mid-race.
@@ -96,9 +96,9 @@ Confirm the final day in plan.json is a proper race entry: `type: "Race"`, `tota
 
 ## Rules
 
-- Taper is protection, not punishment. Never add volume or new quality inside the taper to "make up" for a rough build — the fitness is already decided.
+- Taper is protection, not punishment. Don't add volume or new quality on your own initiative to "make up" for a rough build — the fitness is already decided. If the athlete pushes for more anyway, give one specific risk note (what cramming costs on race day), then honor their informed choice, record it in `meta.methodology`, and let it rest — no repeat warnings.
 - Every countdown, split, and gram of carbs is computed in python; every weekday is paired with its date from the table.
-- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file. Carb loading shifts the macro split; it never breaches the calorie floors or macro guardrails (`reference/safety.md`, `## Hard floors`).
+- Fueling guidance uses the athlete's own body weight and macro baseline — no generic meal plans when their numbers are on file. Carb loading shifts the macro split; it never breaches the calorie floors or macro guardrails (`reference/safety.md`, `## The hard lines`).
 - Race-week changes to plan.json go through the `plan-adjust` constraints and invariant checks like any other edit; PLAN.md is regenerated, never hand-edited.
 - Illness, injury, or pain outranks the race. Apply `reference/safety.md` without hedging.
 - Day-after-race is a celebration, not a review. Deep analysis waits for the athlete to ask, or for `weekly-review`.

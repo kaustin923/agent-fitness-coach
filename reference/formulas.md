@@ -6,7 +6,7 @@ Every calorie and macro number in this project comes from this file. Skills cite
 
 Storage is metric (kg, cm). Convert for display only, using exactly: lbs = kg × 2.20462; kg = lb × 0.45359237; cm = (ft×12+in) × 2.54.
 
-Inputs come from `athlete/profile.md` (sex, birth year, height_cm, weight_kg, goal, activity level) and `athlete/health/daily.csv` (active energy). If a required field is missing, ask for it (or run the onboarding skill) — never fill it with a silent default.
+Inputs come from `athlete/profile.md` (sex, birth year, height_cm, weight_kg, goal, activity level) and `athlete/health/daily.csv` (active energy). If a field is missing, fill it in one question — or proceed on a recorded assumption per the onboarding skill's `## Skips and assumptions`, disclosed in one line — never a silent default.
 
 ## BMR (Mifflin-St Jeor)
 
